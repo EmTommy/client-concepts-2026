@@ -1,0 +1,6 @@
+{
+  "name": "Client Website Concept Studio",
+  "description": "Three bespoke, standalone one-page website concepts built separately for Green Dream Landscapes (Attleboro, MA), The Chapeau Collective (Glasgow), and Blue Star Roofing Inc. (Orlando, FL).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

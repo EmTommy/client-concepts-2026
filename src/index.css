@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+.font-serif-display {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-condensed-display {
+  font-family: 'Barlow Condensed', Impact, sans-serif;
+}
+
+.font-body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-script {
+  font-family: 'Caveat', cursive;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes leafDrift {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(45px, 340px, 0) rotate(210deg);
+    opacity: 0;
+  }
+}
+
+.animate-leaf-drift {
+  animation: leafDrift 11s ease-in-out infinite;
+}
+
+@keyframes hatTip {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  40% {
+    transform: rotate(-14deg) translateY(-6px);
+  }
+  65% {
+    transform: rotate(-10deg) translateY(-4px);
+  }
+}
+
+.animate-hat-tip {
+  animation: hatTip 3.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-leaf-drift,
+  .animate-hat-tip {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
