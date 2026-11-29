@@ -305,10 +305,10 @@ export const BlueStarConcept: React.FC = () => {
       className="min-h-screen bg-white text-[#1B1F24] font-body selection:bg-[#0B2545] selection:text-white"
     >
       {/* 1. STICKY HEADER — Strict 3-Zone Top Bar Contract */}
-      <header id="bs-header" className="site-header sticky top-0 z-40 flex items-center justify-between gap-8 px-6 lg:px-12 py-4 bg-white border-b border-[#0B2545]/15">
+      <header id="bs-header" className="site-header sticky top-0 z-40 flex items-center justify-between gap-3 sm:gap-8 px-4 sm:px-6 lg:px-12 py-4 bg-white border-b border-[#0B2545]/15">
         <a
           href="#bluestar-top"
-          className="font-condensed-display text-2xl font-bold uppercase tracking-tight text-[#0B2545] whitespace-nowrap shrink-0"
+          className="font-condensed-display text-xl sm:text-2xl font-bold uppercase tracking-tight text-[#0B2545] whitespace-nowrap shrink-0"
         >
           Blue Star Roofing Inc.
         </a>
@@ -352,9 +352,10 @@ export const BlueStarConcept: React.FC = () => {
         <div className="flex items-center shrink-0">
           <a
             href="#bs-contact"
-            className="px-5 py-2.5 text-sm font-semibold text-white bg-[#1F5FBF] hover:bg-[#0B2545] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="px-3.5 sm:px-5 py-2.5 text-sm font-semibold text-white bg-[#1F5FBF] hover:bg-[#0B2545] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
-            Book a Free Inspection
+            <span className="sm:hidden">Free Inspection</span>
+            <span className="hidden sm:inline">Book a Free Inspection</span>
           </a>
         </div>
       </header>
