@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
+import { useReveal, useHeaderShadow } from './useReveal';
 import {
   recommendChapeauPackage,
   advanceLivePlanCard,
@@ -212,9 +213,9 @@ const TEAM_MEMBERS = [
   {
     name: 'Will Sinclair',
     role: 'Commercial Direction and Enablement',
-    titleNote: 'Founder at The Chapeau Collective [CONFIRM title]',
+    titleNote: 'Founder, The Chapeau Collective',
     image:
-      'https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fteam-will-sinclair.png&w=3840&q=75',
+      'https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fteam-will-sinclair.png&w=1200&q=75',
     bio: 'Drives commercial direction and keeps every piece of work tied to revenue results. Part of the Sales Geek franchise, Sales Director for multiple growing businesses, and Trustee at Launch It (a non-profit supporting young entrepreneurs).',
     brings: 'Commercial thinking · Behavioural insight · Enablement · Process design · Mentoring · Growth leadership',
   },
@@ -223,7 +224,7 @@ const TEAM_MEMBERS = [
     role: 'Marketing and Strategy',
     titleNote: 'Senior Marketing Strategist',
     image:
-      'https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fteam-gordon-ross.png&w=3840&q=75',
+      'https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fteam-gordon-ross.png&w=1200&q=75',
     bio: 'Senior marketing leadership across SaaS, IT, financial services, EV, consultancy, insurance and commercial sponsorship.',
     brings: 'Positioning · Campaigns · Customer acquisition · Brand · Content',
   },
@@ -232,7 +233,7 @@ const TEAM_MEMBERS = [
     role: 'AI and Digital Operations',
     titleNote: '“AI must be practical, not theatre.”',
     image:
-      'https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fteam-vandan-mandloi.png&w=3840&q=75',
+      'https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fteam-vandan-mandloi.png&w=1200&q=75',
     bio: 'Builds systems, workflows and AI-led tools that teams actually use every day: automation, voice and chat agents, campaign infrastructure, and internal tools.',
     brings: 'AI workflows · Agents · Automations · Campaign infrastructure · Internal tools',
   },
@@ -241,7 +242,7 @@ const TEAM_MEMBERS = [
     role: 'Operations, Analysis and Project Management',
     titleNote: 'Delivery & Commercial Analysis',
     image:
-      'https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fteam-sen-hatharasinghe.png&w=3840&q=75',
+      'https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fteam-sen-hatharasinghe.png&w=1200&q=75',
     bio: 'Keeps the Live Plan moving with structure, business analysis, disciplined project management, and transparent reporting.',
     brings: 'Structure · Planning · Business analysis · Delivery support · Reporting',
   },
@@ -359,13 +360,16 @@ export const ChapeauConcept: React.FC = () => {
 
   const columns: LivePlanColumn[] = ['Live', 'Next', 'Waiting', 'Changed', 'Decision needed'];
 
+  useReveal([], 'main section:not(:first-of-type) h2, main section:not(:first-of-type) article, main section:not(:first-of-type) figure, section ~ section h2, section ~ section article, section ~ section figure');
+  useHeaderShadow('ch-header');
+
   return (
     <div
       id="chapeau-top"
       className="min-h-screen bg-[#0E0F12] text-[#F4F1EA] font-body selection:bg-[#D7263D] selection:text-white"
     >
       {/* 1. HEADER — Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-8 px-6 lg:px-12 py-4 bg-[#0E0F12]/95 backdrop-blur-md border-b border-[#F4F1EA]/10">
+      <header id="ch-header" className="site-header sticky top-0 z-40 flex items-center justify-between gap-8 px-6 lg:px-12 py-4 bg-[#0E0F12] border-b border-[#F4F1EA]/10">
         <a
           href="#chapeau-top"
           className="font-serif-display text-2xl font-bold tracking-tight text-[#F4F1EA] whitespace-nowrap shrink-0"
@@ -422,13 +426,13 @@ export const ChapeauConcept: React.FC = () => {
           loop
           playsInline
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-20"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-40 hero-zoom"
         >
           <source src="https://www.chapeaucollective.com/media/hero-backdrop.mp4" type="video/mp4" />
         </video>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E0F12]/80 via-[#0E0F12]/90 to-[#0E0F12]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0E0F12]/55 via-[#0E0F12]/75 to-[#0E0F12]"
         />
 
         <div className="relative max-w-7xl mx-auto">
@@ -440,7 +444,7 @@ export const ChapeauConcept: React.FC = () => {
               </div>
 
               <h1
-                className="font-serif-display text-4xl sm:text-6xl lg:text-[64px] font-bold leading-[1.06] tracking-tight text-[#F4F1EA] mb-6"
+                className="hero-in font-serif-display text-4xl sm:text-6xl lg:text-[64px] font-bold leading-[1.06] tracking-tight text-[#F4F1EA] mb-6"
                 style={{ textWrap: 'balance' }}
               >
                 For businesses that need more than{' '}
@@ -450,7 +454,7 @@ export const ChapeauConcept: React.FC = () => {
                 .
               </h1>
 
-              <p className="text-lg sm:text-xl text-[#F4F1EA]/85 leading-relaxed max-w-2xl mb-10">
+              <p className="hero-in text-lg sm:text-xl text-[#F4F1EA]/85 leading-relaxed max-w-2xl mb-10" style={{ animationDelay: '120ms' }}>
                 Senior marketing, commercial direction and practical AI, in one joined-up collective, for growing
                 businesses that have already taken the risk.
               </p>
@@ -786,7 +790,7 @@ export const ChapeauConcept: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 rounded-2xl bg-[#15171C] border border-[#F4F1EA]/12 p-6 lg:p-10 items-stretch">
               <div className="lg:col-span-5 flex flex-col">
                 <SmartImage
-                  src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Froswell-case.jpeg&w=3840&q=75"
+                  src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Froswell-case.jpeg&w=1200&q=75"
                   alt="Roswell IT team in East Kilbride"
                   fallbackTitle="Roswell IT — East Kilbride Managed IT Provider"
                   fallbackSubtitle="30 Years in Business · Case Study"
@@ -827,7 +831,7 @@ export const ChapeauConcept: React.FC = () => {
 
                 <div className="pt-5 border-t border-[#F4F1EA]/10 flex items-center gap-4">
                   <SmartImage
-                    src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Ftestimonial-jim-craig.png&w=3840&q=75"
+                    src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Ftestimonial-jim-craig.png&w=1200&q=75"
                     alt="Jim Craig, Founder & MD of Roswell IT"
                     fallbackTitle="JC"
                     className="w-12 h-12 rounded-full object-cover shrink-0 border border-[#F4F1EA]/20"
@@ -879,7 +883,7 @@ export const ChapeauConcept: React.FC = () => {
 
                 <div className="pt-5 border-t border-[#F4F1EA]/10 flex items-center gap-4">
                   <SmartImage
-                    src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Ftestimonial-calum-maguire.png&w=3840&q=75"
+                    src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Ftestimonial-calum-maguire.png&w=1200&q=75"
                     alt="Calum Maguire, Director at RACAM"
                     fallbackTitle="CM"
                     className="w-12 h-12 rounded-full object-cover shrink-0 border border-[#F4F1EA]/20"
@@ -897,7 +901,7 @@ export const ChapeauConcept: React.FC = () => {
 
               <div className="lg:col-span-5 flex flex-col order-1 lg:order-2">
                 <SmartImage
-                  src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fracam-case.jpeg&w=3840&q=75"
+                  src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fracam-case.jpeg&w=1200&q=75"
                   alt="Branded RACAM commercial security vehicle"
                   fallbackTitle="RACAM Commercial Security Fleet"
                   fallbackSubtitle="Hillington · Glasgow & Edinburgh"
@@ -911,7 +915,7 @@ export const ChapeauConcept: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 rounded-2xl bg-[#15171C] border border-[#F4F1EA]/12 p-6 lg:p-10 items-stretch">
               <div className="lg:col-span-5 flex flex-col">
                 <SmartImage
-                  src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fopenbook-case.png&w=3840&q=75"
+                  src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Fopenbook-case.png&w=1200&q=75"
                   alt="Openbook Analytics stock analytics platform"
                   fallbackTitle="Openbook Analytics Platform"
                   fallbackSubtitle="Young Scottish Edge 2026 Winner"
@@ -952,7 +956,7 @@ export const ChapeauConcept: React.FC = () => {
 
                 <div className="pt-5 border-t border-[#F4F1EA]/10 flex items-center gap-4">
                   <SmartImage
-                    src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Ftestimonial-andrew-menzies.png&w=3840&q=75"
+                    src="https://www.chapeaucollective.com/_next/image?url=%2Fmedia%2Ftestimonial-andrew-menzies.png&w=1200&q=75"
                     alt="Andrew Menzies, Co-Founder of Openbook Analytics"
                     fallbackTitle="AM"
                     className="w-12 h-12 rounded-full object-cover shrink-0 border border-[#F4F1EA]/20"
@@ -1333,9 +1337,6 @@ export const ChapeauConcept: React.FC = () => {
             <div className="text-xs text-[#F4F1EA]/70 space-y-1.5">
               <p>
                 <strong>Direct Email:</strong> vandan.mandloi@chapeaucollective.com
-              </p>
-              <p>
-                <strong>Phone (LinkedIn):</strong> 07900 178591 <strong>[CONFIRM OK to display publicly]</strong>
               </p>
               <p>
                 <strong>Studio HQ:</strong> Glasgow, G3 8AT, Scotland

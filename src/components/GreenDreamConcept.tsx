@@ -1,1685 +1,756 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   Leaf,
   MapPin,
   ArrowRight,
-  ExternalLink,
+  ArrowUpRight,
   Check,
-  Upload,
   Phone,
-  Sparkles,
-  SlidersHorizontal,
-  Calendar,
+  MessageSquare,
+  Sprout,
+  Shovel,
+  Flower2,
+  Trees,
+  Layers,
   Instagram,
+  Heart,
+  Camera,
 } from 'lucide-react';
-import {
-  getSeasonalConfig,
-  filterGreenDreamJobsByTown,
-  validateGreenDreamQuote,
-  type GreenDreamSeason,
-  type GreenDreamJob,
-} from '../utils/conceptLogic';
+import { validateGreenDreamQuote } from '../utils/conceptLogic';
+import { useReveal, useHeaderShadow } from './useReveal';
 
-interface BeforeAfterProject {
-  id: string;
-  title: string;
-  town: string;
-  state: 'MA' | 'RI';
-  date: string;
-  caption: string;
-  postUrl: string;
-  serviceType: string;
-  beforeSummary: string;
-  afterSummary: string;
-  variant: 'hemlock' | 'washington' | 'rehoboth' | 'pawtucket';
-}
+/* ------------------------------------------------------------------ */
+/*  REAL BRAND FACTS (all sourced from @greendream.landscapes)         */
+/*  · Owner: Brianna · "Woman Owned Business"                           */
+/*  · Tagline on her Nov 12, 2026 flyer: "Dream It... We'll Green It!"  */
+/*  · Services on flyer: Lawn Care, Mulching, Plantings, Cleanups,      */
+/*    Hardscapes "And More!"  · Phone on flyer: 401-500-5339            */
+/* ------------------------------------------------------------------ */
 
-const BEFORE_AFTER_PROJECTS: BeforeAfterProject[] = [
-  {
-    id: 'hemlock-attleboro',
-    title: 'Hemlock Drive Fall Cleanup',
-    town: 'Attleboro',
-    state: 'MA',
-    date: 'Nov 20, 2026',
-    caption: 'Hemlock Drive Attleboro Mass Fall cleanup',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df-YXcVloox/',
-    serviceType: 'Full Fall Cleanup & Haul-Away',
-    beforeSummary: 'Heavy oak & maple leaf blanket across front lawn, driveway border, and foundation beds.',
-    afterSummary: 'Turf blown clean to the soil line, crisp bed edges restored, and 100% of leaf debris hauled away.',
-    variant: 'hemlock',
-  },
-  {
-    id: 'south-washington-na',
-    title: 'South Washington St. Transformation',
-    town: 'North Attleboro',
-    state: 'MA',
-    date: 'Jun 30, 2026',
-    caption:
-      'Long and Beautiful yard transformation today in North Attleboro Mass. She was very happy with the outcome. Right on South Washington Street!!',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/DaOnc2zjjlG/',
-    serviceType: 'Full Yard Transformation',
-    beforeSummary: 'Overgrown perimeter beds, uneven turf edges, and crowded ornamental shrubs along a long lot.',
-    afterSummary: 'Sculpted shrub line, freshly cut bed borders, dark mulch dressing, and striped emerald lawn.',
-    variant: 'washington',
-  },
-  {
-    id: 'rehoboth-cleanup',
-    title: 'Rehoboth Country Lot Cleanup',
-    town: 'Rehoboth',
-    state: 'MA',
-    date: 'Nov 14, 2026',
-    caption: 'Beautiful yard in Rehoboth Mass Fall Cleanup',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/DfvID8fFuul/',
-    serviceType: 'Large-Lot Fall Leaf Removal',
-    beforeSummary: 'Thick tree-line leaf drift burying stone wall borders and wide backyard lawn expanse.',
-    afterSummary: 'Spotless open lawn ready for winter dormancy with clean stone wall borders and clear beds.',
-    variant: 'rehoboth',
-  },
-  {
-    id: 'pawtucket-k9',
-    title: 'Pawtucket K9 Officer Property',
-    town: 'Pawtucket',
-    state: 'RI',
-    date: 'Nov 17, 2026',
-    caption: 'Another great fall cleanup! Worked for a Pawtucket k9 Officer',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df2lhbAFutr/',
-    serviceType: 'Residential Fall Cleanup',
-    beforeSummary: 'Wet autumn leaf buildup across fenced yard, walkways, and patio corners.',
-    afterSummary: 'Safe, clean, debris-free turf and walkways cleared corner-to-corner.',
-    variant: 'pawtucket',
-  },
+const PHONE_DISPLAY = '401-500-5339';
+const PHONE_TEL = 'tel:+14015005339';
+const PHONE_SMS = 'sms:+14015005339';
+const IG_URL = 'https://www.instagram.com/greendream.landscapes/';
+const IMG = (name: string) => `/images/greendream/${name}`;
+
+const TOWNS = [
+  { id: 'attleboro', name: 'Attleboro', state: 'MA', home: true, note: 'Home base · Hemlock Drive', img: 'hemlock-house.webp', caption: 'Hemlock Drive Attleboro Mass Fall cleanup', date: 'Nov 20, 2026', post: 'https://www.instagram.com/greendream.landscapes/p/Df-YXcVloox/' },
+  { id: 'north-attleboro', name: 'North Attleboro', state: 'MA', note: 'South Washington Street', img: 'attleboro-driveway.webp', caption: 'North Attleboro Mass Fall cleanup', date: 'Nov 23, 2026', post: 'https://www.instagram.com/greendream.landscapes/p/DgGGVKoFuDT/' },
+  { id: 'plainville', name: 'Plainville', state: 'MA', note: 'Two cleanups in one day', img: 'hemlock-lawn.webp', caption: '2 Fall cleanups today! Plainville Mass and Seekonk Mass', date: 'Nov 18, 2026', post: 'https://www.instagram.com/greendream.landscapes/p/Df5XPOaFrVF/' },
+  { id: 'seekonk', name: 'Seekonk', state: 'MA', note: 'Two cleanups in one day', img: 'hemlock-after-2.webp', caption: '2 Fall cleanups today! Plainville Mass and Seekonk Mass', date: 'Nov 18, 2026', post: 'https://www.instagram.com/greendream.landscapes/p/Df5XPOaFrVF/' },
+  { id: 'rehoboth', name: 'Rehoboth', state: 'MA', note: 'Big wooded lots', img: 'rehoboth-before.webp', caption: 'Beautiful yard in Rehoboth Mass Fall Cleanup', date: 'Nov 14, 2026', post: 'https://www.instagram.com/greendream.landscapes/p/DfvID8fFuul/' },
+  { id: 'pawtucket', name: 'Pawtucket', state: 'RI', note: 'For a Pawtucket K9 officer', img: 'pawtucket-well.webp', caption: 'Another great fall cleanup! Worked for a Pawtucket k9 Officer', date: 'Nov 17, 2026', post: 'https://www.instagram.com/greendream.landscapes/p/Df2lhbAFutr/' },
+  { id: 'lincoln', name: 'Lincoln', state: 'RI', note: 'Blackstone Valley', img: 'pawtucket-yard.webp', caption: 'Another great job on a fall cleanup! Lincoln Rhode Island Today!', date: 'Nov 16, 2026', post: 'https://www.instagram.com/greendream.landscapes/p/Df0VaYuFl8m/' },
+] as const;
+
+const SERVICES = [
+  { id: 'cleanups', icon: Leaf, name: 'Fall & Spring Cleanups', desc: 'Leaves blown off lawns, beds, driveways and walkways, then cleared away, so the yard goes into winter clean.', featured: true },
+  { id: 'lawn', icon: Sprout, name: 'Lawn Care', desc: 'Keeping lawns sharp, healthy and looking their best through the growing season.' },
+  { id: 'mulch', icon: Layers, name: 'Mulching', desc: 'Fresh mulch for garden and foundation beds, for clean lines and instant curb appeal.' },
+  { id: 'plantings', icon: Flower2, name: 'Plantings', desc: 'New shrubs, flowers and greenery to bring beds and borders back to life.' },
+  { id: 'hardscapes', icon: Shovel, name: 'Hardscapes', desc: 'Stone, borders and outdoor features that give your yard structure.' },
+  { id: 'transform', icon: Trees, name: 'Yard Transformations', desc: 'Full makeovers for tired or overgrown yards, like our South Washington Street project in North Attleboro.' },
 ];
 
-const INSTAGRAM_JOBS: GreenDreamJob[] = [
-  {
-    id: 'ig-1',
-    town: 'Attleboro',
-    state: 'MA',
-    service: 'Fall Cleanup',
-    date: 'Nov 24, 2026',
-    caption: 'Fall Cleanup Attleboro Mass',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/DgI4Nh1ljTB/',
-  },
-  {
-    id: 'ig-2',
-    town: 'North Attleboro',
-    state: 'MA',
-    service: 'Fall Cleanup',
-    date: 'Nov 23, 2026',
-    caption: 'North Attleboro Mass Fall cleanup',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/DgGGVKoFuDT/',
-  },
-  {
-    id: 'ig-3',
-    town: 'Attleboro',
-    state: 'MA',
-    service: 'Fall Cleanup',
-    date: 'Nov 20, 2026',
-    caption: 'Hemlock Drive Attleboro Mass Fall cleanup',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df-YXcVloox/',
-    streetNote: 'Hemlock Drive',
-  },
-  {
-    id: 'ig-4',
-    town: 'Plainville & Seekonk',
-    state: 'MA',
-    service: '2 Fall Cleanups in 1 Day',
-    date: 'Nov 18, 2026',
-    caption: '2 Fall cleanups today! Plainville Mass and Seekonk Mass',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df5XPOaFrVF/',
-  },
-  {
-    id: 'ig-5',
-    town: 'Pawtucket',
-    state: 'RI',
-    service: 'Fall Cleanup',
-    date: 'Nov 17, 2026',
-    caption: 'Another great fall cleanup! Worked for a Pawtucket k9 Officer',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df2lhbAFutr/',
-  },
-  {
-    id: 'ig-6',
-    town: 'Lincoln',
-    state: 'RI',
-    service: 'Fall Cleanup',
-    date: 'Nov 16, 2026',
-    caption: 'Another great job on a fall cleanup! Lincoln Rhode Island Today!',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df0VaYuFl8m/',
-  },
-  {
-    id: 'ig-7',
-    town: 'Rehoboth',
-    state: 'MA',
-    service: 'Fall Cleanup',
-    date: 'Nov 14, 2026',
-    caption: 'Beautiful yard in Rehoboth Mass Fall Cleanup',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/DfvID8fFuul/',
-  },
-  {
-    id: 'ig-8',
-    town: 'North Attleboro',
-    state: 'MA',
-    service: 'Yard Transformation',
-    date: 'Jun 30, 2026',
-    caption:
-      'Long and Beautiful yard transformation today in North Attleboro Mass. She was very happy with the outcome. Right on South Washington Street!!',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/DaOnc2zjjlG/',
-    streetNote: 'South Washington Street',
-  },
-  {
-    id: 'ig-9',
-    town: 'Attleboro',
-    state: 'MA',
-    service: 'Spring Cleanup [CONFIRM]',
-    date: 'Mar 21, 2026',
-    caption: 'Early spring yard prep & seasonal cleanup work across Bristol County',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/DWKhtz8jvTj/',
-  },
+const GALLERY = [
+  { img: 'hemlock-house.webp', town: 'Attleboro, MA', label: 'Fall cleanup · Hemlock Drive', post: 'https://www.instagram.com/greendream.landscapes/p/Df-YXcVloox/' },
+  { img: 'attleboro-driveway.webp', town: 'Attleboro, MA', label: 'Fall cleanup · Nov 24', post: 'https://www.instagram.com/greendream.landscapes/p/DgI4Nh1ljTB/' },
+  { img: 'pawtucket-well.webp', town: 'Pawtucket, RI', label: 'Fall cleanup for a K9 officer', post: 'https://www.instagram.com/greendream.landscapes/p/Df2lhbAFutr/' },
+  { img: 'hemlock-lawn.webp', town: 'Attleboro, MA', label: 'Clean lawn, ready for winter', post: 'https://www.instagram.com/greendream.landscapes/p/Df-YXcVloox/' },
+  { img: 'rehoboth-before.webp', town: 'Rehoboth, MA', label: 'Before: a big wooded lot', post: 'https://www.instagram.com/greendream.landscapes/p/DfvID8fFuul/' },
+  { img: 'attleboro-wide.webp', town: 'Attleboro, MA', label: 'Driveway & borders cleared', post: 'https://www.instagram.com/greendream.landscapes/p/DgI4Nh1ljTB/' },
+  { img: 'pawtucket-house.webp', town: 'Pawtucket, RI', label: 'Leaves cleared, start to finish', post: 'https://www.instagram.com/greendream.landscapes/p/Df2lhbAFutr/' },
+  { img: 'rehoboth-before-2.webp', town: 'Rehoboth, MA', label: 'Before: leaves along the driveway', post: 'https://www.instagram.com/greendream.landscapes/p/DfvID8fFuul/' },
 ];
 
-interface TownNode {
-  id: string;
-  name: string;
-  state: 'MA' | 'RI';
-  isHomeBase?: boolean;
-  x: number;
-  y: number;
-  caption: string;
-  date: string;
-  postUrl: string;
-  landmark: string;
-}
-
-const TOWN_NODES: TownNode[] = [
-  {
-    id: 'plainville',
-    name: 'Plainville',
-    state: 'MA',
-    x: 42,
-    y: 18,
-    caption: '2 Fall cleanups today! Plainville Mass and Seekonk Mass',
-    date: 'Nov 18, 2026',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df5XPOaFrVF/',
-    landmark: 'Northern Route 1 Corridor',
-  },
-  {
-    id: 'north-attleboro',
-    name: 'North Attleboro',
-    state: 'MA',
-    x: 45,
-    y: 35,
-    caption:
-      'Long and Beautiful yard transformation today in North Attleboro Mass. She was very happy with the outcome. Right on South Washington Street!!',
-    date: 'Jun 30 & Nov 23, 2026',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/DaOnc2zjjlG/',
-    landmark: 'South Washington Street',
-  },
-  {
-    id: 'attleboro',
-    name: 'Attleboro',
-    state: 'MA',
-    isHomeBase: true,
-    x: 58,
-    y: 44,
-    caption: 'Hemlock Drive Attleboro Mass Fall cleanup · Fall Cleanup Attleboro Mass',
-    date: 'Nov 20 & Nov 24, 2026',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df-YXcVloox/',
-    landmark: 'Home Base · Hemlock Drive',
-  },
-  {
-    id: 'rehoboth',
-    name: 'Rehoboth',
-    state: 'MA',
-    x: 77,
-    y: 62,
-    caption: 'Beautiful yard in Rehoboth Mass Fall Cleanup',
-    date: 'Nov 14, 2026',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/DfvID8fFuul/',
-    landmark: 'Wooded Acreage & Country Lots',
-  },
-  {
-    id: 'seekonk',
-    name: 'Seekonk',
-    state: 'MA',
-    x: 58,
-    y: 74,
-    caption: '2 Fall cleanups today! Plainville Mass and Seekonk Mass',
-    date: 'Nov 18, 2026',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df5XPOaFrVF/',
-    landmark: 'MA / RI State Line Communities',
-  },
-  {
-    id: 'pawtucket',
-    name: 'Pawtucket',
-    state: 'RI',
-    x: 40,
-    y: 68,
-    caption: 'Another great fall cleanup! Worked for a Pawtucket k9 Officer',
-    date: 'Nov 17, 2026',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df2lhbAFutr/',
-    landmark: 'Across the RI Border',
-  },
-  {
-    id: 'lincoln',
-    name: 'Lincoln',
-    state: 'RI',
-    x: 24,
-    y: 56,
-    caption: 'Another great job on a fall cleanup! Lincoln Rhode Island Today!',
-    date: 'Nov 16, 2026',
-    postUrl: 'https://www.instagram.com/greendream.landscapes/p/Df0VaYuFl8m/',
-    landmark: 'Blackstone Valley, RI',
-  },
+const CAPTIONS = [
+  { text: 'Hemlock Drive Attleboro Mass Fall cleanup', date: 'Nov 20' },
+  { text: '2 Fall cleanups today! Plainville Mass and Seekonk Mass', date: 'Nov 18' },
+  { text: 'Another great fall cleanup! Worked for a Pawtucket k9 Officer', date: 'Nov 17' },
+  { text: 'Another great job on a fall cleanup! Lincoln Rhode Island Today!', date: 'Nov 16' },
+  { text: 'Beautiful yard in Rehoboth Mass Fall Cleanup', date: 'Nov 14' },
+  { text: 'Long and Beautiful yard transformation today in North Attleboro Mass. She was very happy with the outcome.', date: 'Jun 30' },
 ];
 
-const YardVisualLayer: React.FC<{
-  state: 'before' | 'after';
-  variant: BeforeAfterProject['variant'];
-}> = ({ state, variant }) => {
-  const isBefore = state === 'before';
-  const skyColor = isBefore ? '#D9CFC1' : '#DCEFE1';
-  const turfMain = isBefore ? '#7E744D' : '#3E8849';
-  const turfStripe = isBefore ? '#6E6440' : '#4FA056';
-  const bedColor = isBefore ? '#6A533D' : '#2C1F17';
+/* ------------------------------ Logo ------------------------------ */
+const GreenDreamMark: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => (
+  <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+    <circle cx="20" cy="20" r="19" fill="#1E3D2F" />
+    <path d="M20 30c0-7 1.5-12.5 8.5-17-1 7.5-3.5 12.5-8.5 17Z" fill="#7BC46E" />
+    <path d="M20 30c0-6.5-1.8-11-7.8-14.5 0.6 6.6 3 11 7.8 14.5Z" fill="#5FA35A" />
+    <path d="M20 31.5V18" stroke="#E6F2E1" strokeWidth="1.4" strokeLinecap="round" />
+  </svg>
+);
+
+/* ----------------------- Before / After slider --------------------- */
+/* Pointer-driven via refs — zero React re-renders while dragging.     */
+const BeforeAfter: React.FC<{ before: string; after: string; alt: string; start?: number }> = ({
+  before,
+  after,
+  alt,
+  start = 50,
+}) => {
+  const wrap = useRef<HTMLDivElement>(null);
+  const setPos = useCallback((pct: number) => {
+    const el = wrap.current;
+    if (!el) return;
+    const p = Math.max(2, Math.min(98, pct));
+    el.style.setProperty('--pos', `${p}%`);
+    const input = el.querySelector('input');
+    if (input) input.value = String(Math.round(p));
+  }, []);
+
+  const onPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.type === 'pointermove' && e.buttons === 0 && e.pointerType === 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setPos(((e.clientX - r.left) / r.width) * 100);
+  };
 
   return (
-    <svg
-      viewBox="0 0 800 460"
-      className="w-full h-full object-cover select-none"
-      role="img"
-      aria-label={`${state === 'before' ? 'Before' : 'After'} yard visual for ${variant}`}
+    <div
+      ref={wrap}
+      className="ba relative aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] w-full overflow-hidden rounded-[22px] bg-[#142B21] select-none touch-pan-y cursor-ew-resize"
+      style={{ ['--pos' as string]: `${start}%` }}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        onPointer(e);
+      }}
+      onPointerMove={onPointer}
     >
-      <defs>
-        <linearGradient id={`sky-${state}-${variant}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={skyColor} />
-          <stop offset="100%" stopColor={isBefore ? '#EFE8DC' : '#F4F9F4'} />
-        </linearGradient>
-        <pattern
-          id={`stripes-${state}-${variant}`}
-          width="48"
-          height="460"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(18)"
-        >
-          <rect width="24" height="460" fill={turfMain} />
-          <rect x="24" width="24" height="460" fill={turfStripe} />
-        </pattern>
-      </defs>
-
-      {/* Sky & Background Trees */}
-      <rect width="800" height="210" fill={`url(#sky-${state}-${variant})`} />
-      <g opacity="0.88">
-        <circle cx="110" cy="145" r="75" fill={isBefore ? '#9C622B' : '#2D5A3C'} />
-        <circle cx="220" cy="155" r="65" fill={isBefore ? '#B87B31' : '#3C754C'} />
-        <circle cx="670" cy="135" r="85" fill={isBefore ? '#8A5224' : '#244A32'} />
-        <circle cx="570" cy="155" r="60" fill={isBefore ? '#C48836' : '#4A8956'} />
-      </g>
-
-      {/* Distinct Property Architecture & Landscape per Variant */}
-      {variant === 'hemlock' && (
-        <g transform="translate(275, 72)">
-          <rect x="0" y="52" width="240" height="92" rx="4" fill="#F5F2EB" stroke="#3A2E25" strokeWidth="2" />
-          <polygon points="-14,52 120,-8 254,52" fill="#3A2E25" />
-          <rect x="98" y="88" width="44" height="56" fill="#1E3D2F" />
-          <rect x="28" y="76" width="38" height="34" fill="#DCE6E0" stroke="#3A2E25" strokeWidth="1.5" />
-          <rect x="174" y="76" width="38" height="34" fill="#DCE6E0" stroke="#3A2E25" strokeWidth="1.5" />
-        </g>
-      )}
-
-      {variant === 'washington' && (
-        <g transform="translate(430, 68)">
-          <rect x="0" y="48" width="260" height="96" rx="4" fill="#EAE4D7" stroke="#3A2E25" strokeWidth="2" />
-          <polygon points="-12,48 130,-10 272,48" fill="#2A3B30" />
-          <rect x="35" y="74" width="52" height="36" fill="#DCE6E0" stroke="#3A2E25" strokeWidth="1.5" />
-          <rect x="125" y="74" width="52" height="36" fill="#DCE6E0" stroke="#3A2E25" strokeWidth="1.5" />
-          <rect x="205" y="86" width="34" height="58" fill="#D98E32" />
-        </g>
-      )}
-
-      {variant === 'rehoboth' && (
-        <g>
-          {/* New England Fieldstone Wall across Country Acreage */}
-          <rect x="0" y="184" width="800" height="24" fill="#8C857B" stroke="#3A2E25" strokeWidth="1.5" />
-          {[40, 120, 200, 280, 360, 440, 520, 600, 680, 750].map((wx) => (
-            <rect
-              key={wx}
-              x={wx}
-              y="187"
-              width="55"
-              height="16"
-              rx="6"
-              fill="#A69F95"
-              stroke="#5A534A"
-              strokeWidth="1"
-            />
-          ))}
-        </g>
-      )}
-
-      {variant === 'pawtucket' && (
-        <g>
-          {/* Cedar Privacy Fence & Backyard Patio */}
-          <rect x="40" y="128" width="720" height="80" fill="#B68E65" stroke="#5A422B" strokeWidth="2" />
-          {[100, 180, 260, 340, 420, 500, 580, 660].map((fx) => (
-            <line key={fx} x1={fx} y1="128" x2={fx} y2="208" stroke="#7A5A3C" strokeWidth="2" />
-          ))}
-        </g>
-      )}
-
-      {/* Lawn Area */}
-      <rect
-        x="0"
-        y="205"
-        width="800"
-        height="255"
-        fill={isBefore ? turfMain : `url(#stripes-${state}-${variant})`}
+      <img src={IMG(after)} alt={`After: ${alt}`} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+      <img
+        src={IMG(before)}
+        alt={`Before: ${alt}`}
+        loading="lazy"
+        decoding="async"
+        className="ba-before absolute inset-0 w-full h-full object-cover"
+        draggable={false}
       />
-
-      {/* Landscape Mulch Bed */}
-      <path
-        d={
-          variant === 'washington'
-            ? 'M 0 205 L 800 205 L 800 265 Q 520 230 280 285 L 0 320 Z'
-            : isBefore
-              ? 'M 0 210 Q 220 265 405 248 T 800 260 L 800 205 L 0 205 Z'
-              : 'M 0 210 Q 230 250 400 238 T 800 245 L 800 205 L 0 205 Z'
-        }
-        fill={bedColor}
+      <div className="ba-line absolute inset-y-0 w-[3px] bg-white/95 shadow-[0_0_0_1px_rgba(0,0,0,.08)] pointer-events-none">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white shadow-xl grid place-items-center text-[#1E3D2F]">
+          <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6-6 6 6 6M15 6l6 6-6 6" /></svg>
+        </div>
+      </div>
+      <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/55 text-white text-[11px] font-semibold tracking-[.14em] uppercase pointer-events-none">Before</span>
+      <span className="absolute top-4 right-4 px-3 py-1 rounded-full bg-[#5FA35A] text-white text-[11px] font-semibold tracking-[.14em] uppercase pointer-events-none">After</span>
+      <input
+        type="range"
+        min={2}
+        max={98}
+        defaultValue={start}
+        aria-label={`Compare before and after: ${alt}`}
+        onInput={(e) => setPos(Number((e.target as HTMLInputElement).value))}
+        className="sr-only"
       />
-
-      {/* Walkway or Stone Path */}
-      {variant === 'hemlock' && (
-        <path
-          d="M 378 214 L 416 214 L 475 460 L 325 460 Z"
-          fill={isBefore ? '#ABA396' : '#D9D4CA'}
-          stroke={isBefore ? 'none' : '#2C1F17'}
-          strokeWidth="2"
-        />
-      )}
-      {variant === 'washington' && (
-        <path
-          d="M 615 214 L 655 214 L 740 460 L 560 460 Z"
-          fill={isBefore ? '#ABA396' : '#D9D4CA'}
-          stroke={isBefore ? 'none' : '#2C1F17'}
-          strokeWidth="2"
-        />
-      )}
-      {variant === 'pawtucket' && (
-        <g fill={isBefore ? '#9E978B' : '#DFDBD2'} stroke="#3A2E25" strokeWidth="1.5">
-          <rect x="260" y="255" width="280" height="110" rx="8" />
-        </g>
-      )}
-
-      {/* Shrubs along Foundation */}
-      {isBefore ? (
-        <g fill="#5D6B3C">
-          <ellipse cx="215" cy="212" rx="45" ry="28" />
-          <ellipse cx="315" cy="215" rx="42" ry="30" />
-          <ellipse cx="485" cy="214" rx="46" ry="32" />
-          <ellipse cx="590" cy="216" rx="50" ry="29" />
-        </g>
-      ) : (
-        <g fill="#2E6F3E" stroke="#1E3D2F" strokeWidth="1.5">
-          <circle cx="215" cy="212" r="22" />
-          <circle cx="268" cy="212" r="19" />
-          <circle cx="322" cy="212" r="20" />
-          <circle cx="478" cy="212" r="20" />
-          <circle cx="532" cy="212" r="19" />
-          <circle cx="585" cy="212" r="22" />
-        </g>
-      )}
-
-      {/* Heavy Fallen Leaves in BEFORE state */}
-      {isBefore && (
-        <g>
-          {[
-            [60, 250], [95, 275], [140, 260], [180, 310], [230, 290], [260, 340],
-            [310, 270], [490, 285], [530, 310], [580, 265], [630, 330], [690, 295],
-            [730, 355], [115, 370], [190, 395], [275, 410], [520, 395], [610, 415],
-            [680, 385], [75, 420], [410, 330], [385, 390], [440, 425], [150, 335],
-            [555, 355], [645, 275], [740, 265], [340, 360], [465, 305], [220, 245],
-          ].map(([cx, cy], idx) => (
-            <g key={idx} transform={`translate(${cx}, ${cy}) rotate(${(idx * 47) % 360})`}>
-              <ellipse
-                rx="16"
-                ry="8"
-                fill={idx % 3 === 0 ? '#C86D28' : idx % 2 === 0 ? '#D98E32' : '#8C4A1C'}
-                opacity="0.9"
-              />
-              <ellipse rx="11" ry="5" cx="10" cy="4" fill="#B55D1E" opacity="0.85" />
-            </g>
-          ))}
-        </g>
-      )}
-    </svg>
+    </div>
   );
 };
 
-export const GreenDreamConcept: React.FC = () => {
-  const [season, setSeason] = useState<GreenDreamSeason>('fall');
-  const seasonalConfig = getSeasonalConfig(season);
+/* ------------------------- Areas we serve ------------------------- */
+const AreasServed: React.FC = () => {
+  const [active, setActive] = useState<string>('attleboro');
+  const town = TOWNS.find((t) => t.id === active) || TOWNS[0];
+  return (
+    <div className="grid lg:grid-cols-12 gap-8 items-stretch">
+      <div className="lg:col-span-5 flex flex-col gap-2.5" role="tablist" aria-label="Towns we serve">
+        {TOWNS.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={t.id === active}
+            onClick={() => setActive(t.id)}
+            onMouseEnter={() => setActive(t.id)}
+            className={`group flex items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left transition-[background-color,color,transform] duration-300 ${
+              t.id === active ? 'bg-[#1E3D2F] text-[#FAF7F0] translate-x-1' : 'bg-white text-[#1E3D2F] hover:bg-[#E6F2E1]'
+            }`}
+          >
+            <span className="flex items-center gap-3">
+              <MapPin className={`w-5 h-5 shrink-0 ${t.id === active ? 'text-[#D98E32]' : 'text-[#5FA35A]'}`} />
+              <span>
+                <span className="block font-semibold text-[17px] leading-tight">
+                  {t.name}, {t.state}
+                  {'home' in t && t.home && <span className="ml-2 text-[10px] font-bold uppercase tracking-[.14em] text-[#D98E32]">Home base</span>}
+                </span>
+                <span className={`block text-xs mt-0.5 ${t.id === active ? 'text-[#E6F2E1]/80' : 'text-[#3A2E25]/60'}`}>{t.note}</span>
+              </span>
+            </span>
+            <ArrowRight className={`w-4 h-4 transition-transform ${t.id === active ? 'translate-x-1 opacity-100' : 'opacity-30'}`} />
+          </button>
+        ))}
+        <p className="text-sm text-[#3A2E25]/70 pt-3 pl-1">Don’t see your town? Ask. We may still come to you.</p>
+      </div>
 
-  // Active Before/After project & slider percentages for all 4 projects
-  const [sliderValues, setSliderValues] = useState<Record<string, number>>({
-    'hemlock-attleboro': 52,
-    'south-washington-na': 48,
-    'rehoboth-cleanup': 55,
-    'pawtucket-k9': 50,
-  });
+      <div className="lg:col-span-7">
+        <div className="relative h-full min-h-[420px] rounded-[26px] overflow-hidden bg-[#142B21]">
+          {TOWNS.map((t) => (
+            <img
+              key={t.id}
+              src={IMG(t.img)}
+              alt={`Green Dream fall cleanup in ${t.name}, ${t.state}`}
+              loading="lazy"
+              decoding="async"
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${t.id === active ? 'opacity-100' : 'opacity-0'}`}
+            />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0f2119] via-[#0f2119]/30 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 p-7 sm:p-9 text-[#FAF7F0]">
+            <p className="text-xs font-mono-code uppercase tracking-[.18em] text-[#D98E32] mb-2">
+              {town.name}, {town.state} · {town.date}
+            </p>
+            <p className="font-serif-display text-2xl sm:text-3xl leading-snug mb-4 max-w-xl">“{town.caption}”</p>
+            <a href={town.post} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E6F2E1] hover:text-white">
+              See the post <ArrowUpRight className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
-  // Town filter for Instagram masonry grid
-  const [townFilter, setTownFilter] = useState<string>('All');
-  const filteredJobs = filterGreenDreamJobsByTown(INSTAGRAM_JOBS, townFilter);
+/* --------------------------- Quote form --------------------------- */
+/* Owns its own state so typing never re-renders the rest of the page. */
+const QUOTE_SERVICES = ['Fall Cleanups', 'Spring Cleanups', 'Lawn Care', 'Mulching', 'Plantings', 'Hardscapes', 'Yard Transformation'];
+const QUOTE_TOWNS = ['Attleboro, MA', 'North Attleboro, MA', 'Plainville, MA', 'Seekonk, MA', 'Rehoboth, MA', 'Pawtucket, RI', 'Lincoln, RI', 'Other'];
 
-  // Interactive Map active town
-  const [activeTownId, setActiveTownId] = useState<string>('attleboro');
-  const activeTown = TOWN_NODES.find((t) => t.id === activeTownId) || TOWN_NODES[2];
+export const QuoteForm: React.FC = () => {
+  const [services, setServices] = useState<string[]>(['Fall Cleanups']);
+  const [contact, setContact] = useState<'Call' | 'Text' | 'Email'>('Text');
+  const [photo, setPhoto] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sent, setSent] = useState<string | null>(null);
 
-  // Quote Form state
-  const [quoteName, setQuoteName] = useState('');
-  const [quotePhone, setQuotePhone] = useState('');
-  const [quoteEmail, setQuoteEmail] = useState('');
-  const [quoteTown, setQuoteTown] = useState('Attleboro, MA');
-  const [quoteServices, setQuoteServices] = useState<string[]>(['Fall Cleanups']);
-  const [quoteContact, setQuoteContact] = useState<'Call' | 'Text' | 'Email'>('Text');
-  const [quoteMessage, setQuoteMessage] = useState('');
-  const [quotePhotoName, setQuotePhotoName] = useState('');
-  const [quoteErrors, setQuoteErrors] = useState<Record<string, string>>({});
-  const [quoteSubmitted, setQuoteSubmitted] = useState(false);
-
-  const handleSelectServiceForQuote = (serviceLabel: string, townOverride?: string) => {
-    setQuoteSubmitted(false);
-    setQuoteServices((prev) => (prev.includes(serviceLabel) ? prev : [...prev, serviceLabel]));
-    if (townOverride) {
-      setQuoteTown(townOverride);
-    }
-    const el = document.getElementById('gd-quote');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const toggleServiceCheckbox = (serviceLabel: string) => {
-    setQuoteSubmitted(false);
-    setQuoteServices((prev) =>
-      prev.includes(serviceLabel) ? prev.filter((s) => s !== serviceLabel) : [...prev, serviceLabel]
-    );
-  };
-
-  const handleQuoteSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const validation = validateGreenDreamQuote({
-      name: quoteName,
-      phone: quotePhone,
-      email: quoteEmail,
-      town: quoteTown,
-      services: quoteServices,
-      preferredContact: quoteContact,
-      message: quoteMessage,
-      photoName: quotePhotoName,
-    });
-    setQuoteErrors(validation.errors);
-    if (validation.valid) {
-      setQuoteSubmitted(true);
-    }
+    const f = new FormData(e.currentTarget);
+    const input = {
+      name: String(f.get('name') || ''),
+      phone: String(f.get('phone') || ''),
+      email: String(f.get('email') || ''),
+      town: String(f.get('town') || ''),
+      services,
+      preferredContact: contact,
+      message: String(f.get('message') || ''),
+      photoName: photo,
+    };
+    const v = validateGreenDreamQuote(input);
+    setErrors(v.errors);
+    if (v.valid) setSent(input.name.split(' ')[0]);
   };
+
+  if (sent) {
+    return (
+      <div className="rounded-[26px] bg-[#FAF7F0] text-[#1E3D2F] p-10 text-center gd-pop">
+        <div className="mx-auto w-16 h-16 rounded-full bg-[#5FA35A] grid place-items-center mb-5">
+          <Check className="w-8 h-8 text-white" />
+        </div>
+        <h3 className="font-serif-display text-3xl font-bold mb-3">Thanks, {sent}! 🌿</h3>
+        <p className="text-[#3A2E25]/80 mb-6">Brianna will be in touch shortly about your free quote.</p>
+        <button type="button" onClick={() => setSent(null)} className="text-sm font-semibold underline underline-offset-4">
+          Send another request
+        </button>
+      </div>
+    );
+  }
+
+  const field = 'w-full rounded-xl bg-white border border-[#1E3D2F]/15 px-4 py-3.5 text-[15px] text-[#1E3D2F] placeholder:text-[#3A2E25]/40 outline-none focus:border-[#5FA35A] focus:ring-4 focus:ring-[#5FA35A]/15 transition';
+  const err = (k: string) => errors[k] && <p className="mt-1.5 text-xs font-medium text-[#B54A2A]">{errors[k]}</p>;
 
   return (
-    <div id="top" className="min-h-screen bg-[#FAF7F0] text-[#3A2E25] font-body selection:bg-[#1E3D2F] selection:text-[#FAF7F0]">
-      {/* 1. STICKY HEADER — Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-8 px-6 lg:px-12 py-4 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-[#1E3D2F]/10">
-        <a
-          href="#top"
-          className="font-serif-display text-xl font-bold tracking-tight text-[#1E3D2F] whitespace-nowrap shrink-0"
-        >
-          Green Dream Landscapes
-        </a>
+    <form onSubmit={onSubmit} noValidate className="rounded-[26px] bg-[#FAF7F0] p-6 sm:p-9 text-[#1E3D2F] shadow-[0_30px_80px_-30px_rgba(0,0,0,.45)]">
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-[.12em] mb-2">Name</label>
+          <input name="name" autoComplete="name" className={field} placeholder="Your name" />
+          {err('name')}
+        </div>
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-[.12em] mb-2">Phone</label>
+          <input name="phone" type="tel" autoComplete="tel" className={field} placeholder="(508) 555-0123" />
+          {err('phone')}
+        </div>
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-[.12em] mb-2">Email</label>
+          <input name="email" type="email" autoComplete="email" className={field} placeholder="you@email.com" />
+          {err('email')}
+        </div>
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-[.12em] mb-2">Town</label>
+          <select name="town" defaultValue="Attleboro, MA" className={field}>
+            {QUOTE_TOWNS.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+          {err('town')}
+        </div>
+      </div>
 
-        <nav
-          aria-label="Green Dream Primary Navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#3A2E25]"
-        >
-          <a href="#gd-services" className="hover:text-[#1E3D2F] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
-            Services
-          </a>
-          <a href="#gd-work" className="hover:text-[#1E3D2F] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
-            Our Work
-          </a>
-          <a href="#gd-areas" className="hover:text-[#1E3D2F] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
-            Areas
-          </a>
-          <a href="#gd-about" className="hover:text-[#1E3D2F] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
-            About
-          </a>
-          <a href="#gd-quote" className="hover:text-[#1E3D2F] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0">
-            Get a Quote
-          </a>
-        </nav>
+      <fieldset className="mt-6">
+        <legend className="block text-xs font-semibold uppercase tracking-[.12em] mb-3">What can we help with?</legend>
+        <div className="flex flex-wrap gap-2">
+          {QUOTE_SERVICES.map((s) => {
+            const on = services.includes(s);
+            return (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setServices((p) => (p.includes(s) ? p.filter((x) => x !== s) : [...p, s]))}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium border transition-colors ${
+                  on ? 'bg-[#1E3D2F] border-[#1E3D2F] text-[#FAF7F0]' : 'bg-white border-[#1E3D2F]/15 text-[#1E3D2F] hover:border-[#5FA35A]'
+                }`}
+              >
+                {on && <Check className="w-3.5 h-3.5" />} {s}
+              </button>
+            );
+          })}
+        </div>
+        {err('services')}
+      </fieldset>
 
-        <div className="flex items-center shrink-0">
-          <a
-            href="#gd-quote"
-            className="px-5 py-2.5 text-sm font-semibold text-[#FAF7F0] bg-[#1E3D2F] rounded-xl hover:bg-[#2A5441] transition-colors whitespace-nowrap shrink-0"
-          >
-            Get a Free Quote
+      <div className="grid sm:grid-cols-2 gap-4 mt-6">
+        <div>
+          <span className="block text-xs font-semibold uppercase tracking-[.12em] mb-2">Best way to reach you</span>
+          <div className="grid grid-cols-3 gap-2">
+            {(['Text', 'Call', 'Email'] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={contact === c}
+                onClick={() => setContact(c)}
+                className={`rounded-xl py-3 text-sm font-semibold border transition-colors ${
+                  contact === c ? 'bg-[#5FA35A] border-[#5FA35A] text-white' : 'bg-white border-[#1E3D2F]/15 hover:border-[#5FA35A]'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <span className="block text-xs font-semibold uppercase tracking-[.12em] mb-2">Photo of your yard (optional)</span>
+          <label className="flex items-center gap-3 rounded-xl bg-white border border-dashed border-[#1E3D2F]/25 px-4 py-3 cursor-pointer hover:border-[#5FA35A] transition-colors">
+            <Camera className="w-5 h-5 text-[#5FA35A] shrink-0" />
+            <span className="text-sm truncate">{photo || 'Upload a photo for a faster quote'}</span>
+            <input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0]?.name || '')} />
+          </label>
+        </div>
+      </div>
+
+      <div className="mt-6">
+        <label className="block text-xs font-semibold uppercase tracking-[.12em] mb-2">Anything else?</label>
+        <textarea name="message" rows={3} className={field} placeholder="Yard size, timing, anything we should know…" />
+      </div>
+
+      <button type="submit" className="mt-7 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E3D2F] hover:bg-[#2A5441] text-[#FAF7F0] py-4 text-base font-semibold transition-colors">
+        Get My Free Quote <ArrowRight className="w-5 h-5" />
+      </button>
+      <p className="mt-3 text-center text-xs text-[#3A2E25]/60">Booking fast for fall, so grab your spot.</p>
+    </form>
+  );
+};
+
+/* =============================== PAGE =============================== */
+export const GreenDreamConcept: React.FC = () => {
+  useReveal();
+  useHeaderShadow('gd-header');
+
+  return (
+    <div id="top" className="gd min-h-screen bg-[#FAF7F0] text-[#3A2E25] font-body selection:bg-[#1E3D2F] selection:text-[#FAF7F0]">
+      {/* ============ HEADER ============ */}
+      <header id="gd-header" className="site-header sticky top-0 z-40 bg-[#FAF7F0] border-b border-transparent">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-6 px-5 lg:px-10 h-[72px]">
+          <a href="#top" className="flex items-center gap-2.5 shrink-0" aria-label="GreenDream Landscaping home">
+            <GreenDreamMark />
+            <span className="leading-none">
+              <span className="block font-serif-display text-[19px] font-bold text-[#1E3D2F] tracking-tight">GreenDream</span>
+              <span className="block text-[10px] font-semibold tracking-[.32em] uppercase text-[#5FA35A] mt-0.5">Landscaping</span>
+            </span>
           </a>
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-8 text-[15px] font-medium text-[#3A2E25]">
+            <a href="#gd-services" className="nav-link">Services</a>
+            <a href="#gd-work" className="nav-link">Our Work</a>
+            <a href="#gd-areas" className="nav-link">Areas</a>
+            <a href="#gd-about" className="nav-link">About</a>
+          </nav>
+          <div className="flex items-center gap-3 shrink-0">
+            <a href={PHONE_TEL} className="hidden md:inline-flex items-center gap-2 text-[15px] font-semibold text-[#1E3D2F]">
+              <Phone className="w-4 h-4 text-[#5FA35A]" /> {PHONE_DISPLAY}
+            </a>
+            <a href="#gd-quote" className="btn-shine px-5 py-2.5 text-sm font-semibold text-[#FAF7F0] bg-[#1E3D2F] rounded-full hover:bg-[#2A5441] transition-colors">
+              Free Quote
+            </a>
+          </div>
         </div>
       </header>
 
-      {/* 2. SEASONAL HERO */}
-      <section className="relative overflow-hidden bg-[#1E3D2F] text-[#FAF7F0] pt-10 pb-16 lg:py-20 px-6 lg:px-12">
-        {/* Subtle falling-leaf particles during Fall season only */}
-        {seasonalConfig.showFallingLeaves && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <span className="animate-leaf-drift absolute top-4 left-[12%] text-[#D98E32]/40 text-lg">🍂</span>
+      {/* ============ HERO ============ */}
+      <section className="relative min-h-[92vh] flex items-end overflow-hidden bg-[#0f2119] text-[#FAF7F0]">
+        <img
+          src={IMG('hemlock-house.webp')}
+          alt="A freshly cleaned-up front lawn on Hemlock Drive in Attleboro, MA, by GreenDream Landscaping"
+          fetchPriority="high"
+          decoding="async"
+          className="hero-zoom absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,33,25,.55)_0%,rgba(15,33,25,.25)_35%,rgba(15,33,25,.92)_88%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_0%_100%,rgba(30,61,47,.85),transparent)]" />
+
+        {/* falling leaves (CSS only, GPU transforms) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {[8, 22, 41, 63, 78, 90].map((left, i) => (
             <span
-              className="animate-leaf-drift absolute top-10 left-[48%] text-[#D98E32]/30 text-base"
-              style={{ animationDelay: '3.2s' }}
+              key={left}
+              className="leaf absolute -top-8"
+              style={{ left: `${left}%`, animationDelay: `${i * 1.9}s`, animationDuration: `${11 + (i % 3) * 3}s`, fontSize: `${14 + (i % 3) * 5}px` }}
             >
-              🍁
+              {i % 3 === 0 ? '🍂' : i % 3 === 1 ? '🍁' : '🍃'}
             </span>
-            <span
-              className="animate-leaf-drift absolute top-6 left-[82%] text-[#5FA35A]/35 text-lg"
-              style={{ animationDelay: '6.1s' }}
-            >
-              🍃
-            </span>
-          </div>
-        )}
-
-        <div className="max-w-7xl mx-auto">
-          {/* Interactive Seasonal Banner Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-8 mb-8 border-b border-[#FAF7F0]/15">
-            <div className="flex items-center gap-3 text-sm">
-              <Leaf className="w-4 h-4 text-[#D98E32] shrink-0" />
-              <span className="font-medium text-[#FAF7F0]">{seasonalConfig.bannerText}</span>
-              <span aria-hidden="true" className="text-[#FAF7F0]/40">·</span>
-              <span className="text-[#E6F2E1]/80 hidden sm:inline">{seasonalConfig.subNote}</span>
-            </div>
-
-            {/* Interactive Seasonal Mode Control */}
-            <div
-              role="group"
-              aria-label="Preview Seasonal Hero Mode"
-              className="flex items-center gap-1 p-1 bg-[#142B21] rounded-lg border border-[#FAF7F0]/15"
-            >
-              {(['fall', 'spring', 'summer'] as GreenDreamSeason[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setSeason(mode)}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                    season === mode
-                      ? 'bg-[#D98E32] text-[#1E3D2F] font-semibold'
-                      : 'text-[#E6F2E1]/75 hover:text-white'
-                  }`}
-                >
-                  {mode === 'fall' ? 'Fall Season' : mode === 'spring' ? 'Spring Mode' : 'Summer Mode'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-            {/* Hero Copy Column */}
-            <div className="lg:col-span-7 flex flex-col justify-center">
-              <p className="text-xs font-mono-code tracking-wider uppercase text-[#E6F2E1]/80 mb-3">
-                Attleboro, MA &amp; Surrounding MA / RI Towns · @greendream.landscapes
-              </p>
-
-              <h1
-                className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight text-[#FAF7F0] mb-6"
-                style={{ textWrap: 'balance' }}
-              >
-                Your yard, <em className="italic font-normal text-[#E6F2E1]">dreamed</em> green.
-              </h1>
-
-              <p className="text-lg text-[#E6F2E1]/90 leading-relaxed max-w-2xl mb-8">
-                Owner-operated fall cleanups and yard transformations across Attleboro, North Attleboro, Plainville,
-                Seekonk, Rehoboth, Pawtucket &amp; Lincoln. Every yard gets hands-on care from start to finish.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 mb-8">
-                <a
-                  href="#gd-quote"
-                  className="px-6 py-3.5 text-base font-semibold text-[#1E3D2F] bg-[#D98E32] hover:bg-[#E59B3E] rounded-xl transition-colors whitespace-nowrap shrink-0"
-                >
-                  Get a Free Quote
-                </a>
-                <a
-                  href="#gd-work"
-                  className="px-6 py-3.5 text-base font-semibold text-[#FAF7F0] border border-[#FAF7F0]/30 hover:bg-[#FAF7F0]/10 rounded-xl transition-colors whitespace-nowrap shrink-0"
-                >
-                  See Our Work
-                </a>
-              </div>
-
-              {/* Unboxed Trust Metadata (Zero-Pill Rule) */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#E6F2E1]/85 pt-4 border-t border-[#FAF7F0]/15">
-                <span>Owner-operated by Brianna</span>
-                <span aria-hidden="true">·</span>
-                <span>Serving MA &amp; RI</span>
-                <span aria-hidden="true">·</span>
-                <span>Before &amp; afters on every job</span>
-                <span aria-hidden="true">·</span>
-                <span className="text-[#D98E32] font-medium">[CONFIRM: Licensed &amp; Insured]</span>
-              </div>
-            </div>
-
-            {/* Hero Featured Transformation Card */}
-            <div className="lg:col-span-5 flex flex-col">
-              <div className="relative flex-1 rounded-[20px] overflow-hidden border border-[#FAF7F0]/20 bg-[#142B21] flex flex-col justify-between">
-                <div className="h-64 sm:h-72 w-full relative">
-                  <YardVisualLayer state="after" variant="washington" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#142B21] via-transparent to-transparent" />
-                </div>
-
-                <div className="p-6">
-                  <div className="flex items-center gap-2 text-xs text-[#E6F2E1]/80 mb-2">
-                    <span>Featured Transformation</span>
-                    <span aria-hidden="true">·</span>
-                    <span>North Attleboro, MA</span>
-                    <span aria-hidden="true">·</span>
-                    <span>South Washington St</span>
-                  </div>
-                  <p className="text-base font-medium text-[#FAF7F0] leading-snug mb-4">
-                    “Long and Beautiful yard transformation today in North Attleboro Mass. She was very happy with the
-                    outcome. Right on South Washington Street!!”
-                  </p>
-                  <div className="flex items-center justify-between text-xs text-[#E6F2E1]/75">
-                    <span>Posted by Owner Brianna · 66 Instagram Posts</span>
-                    <a
-                      href="https://www.instagram.com/greendream.landscapes/p/DaOnc2zjjlG/"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[#D98E32] hover:underline font-medium whitespace-nowrap shrink-0"
-                    >
-                      View Instagram Post <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
-      </section>
 
-      {/* 3. SERVICES SECTION */}
-      <section id="gd-services" className="py-16 lg:py-24 px-6 lg:px-12 max-w-7xl mx-auto">
-        <div className="max-w-3xl mb-12">
-          <p className="text-xs font-mono-code uppercase tracking-wider text-[#5FA35A] mb-2">
-            Seasonal &amp; Year-Round Yard Care
+        <div className="relative w-full max-w-7xl mx-auto px-5 lg:px-10 pb-14 lg:pb-20 pt-32">
+          <div className="hero-in inline-flex items-center gap-2 rounded-full bg-[#D98E32] text-[#1E3D2F] px-4 py-2 text-sm font-semibold mb-7">
+            <Leaf className="w-4 h-4" /> Now booking fall cleanups across MA &amp; RI
+          </div>
+          <h1 className="hero-in font-serif-display font-bold tracking-tight leading-[.98] text-[clamp(2.9rem,8vw,6.6rem)] max-w-5xl" style={{ animationDelay: '.08s' }}>
+            Your yard, <em className="italic font-normal text-[#B9E3A8]">dreamed</em> green.
+          </h1>
+          <p className="hero-in mt-6 text-lg sm:text-xl text-[#E6F2E1]/90 max-w-2xl leading-relaxed" style={{ animationDelay: '.16s' }}>
+            Woman-owned, owner-operated yard care by Brianna. Fall cleanups, lawn care, mulching, plantings and hardscapes
+            across Attleboro, North Attleboro, Plainville, Seekonk, Rehoboth, Pawtucket &amp; Lincoln.
           </p>
-          <h2
-            className="font-serif-display text-3xl sm:text-4xl font-bold text-[#1E3D2F] mb-4"
-            style={{ textWrap: 'balance' }}
-          >
-            Fall cleanup in Attleboro, MA &amp; landscaping <em className="italic font-normal">North Attleboro</em>.
-          </h2>
-          <p className="text-base text-[#3A2E25]/85 leading-relaxed">
-            Built directly from Brianna’s real completed work across Bristol County, MA and northern Rhode Island.
-            Anything marked <strong>[CONFIRM]</strong> is flagged for Brianna’s sign-off before launch.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Primary Service 01: Fall Cleanups (col-span-6) */}
-          <div className="lg:col-span-6 rounded-[20px] bg-white border border-[#1E3D2F]/15 overflow-hidden flex flex-col justify-between p-7">
-            <div>
-              <div className="flex items-center justify-between text-xs font-medium text-[#D98E32] mb-3">
-                <span>01. Most Booked This Season</span>
-                <span>Oct – Dec Peak Window</span>
-              </div>
-              <h3 className="font-serif-display text-2xl font-bold text-[#1E3D2F] mb-3">
-                Fall Cleanups &amp; Leaf Removal
-              </h3>
-              <p className="text-sm text-[#3A2E25]/85 leading-relaxed mb-5">
-                Leaves pile up fast on wooded Attleboro, Rehoboth, and Lincoln lots. Brianna handles full property blow-outs,
-                garden bed clearing, and clean haul-away so your lawn breathes through winter.
-              </p>
-              <ul className="space-y-2.5 text-sm text-[#3A2E25] mb-6">
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#5FA35A] shrink-0 mt-0.5" />
-                  <span>Complete leaf clearing across turf, fences, patios &amp; stone walls</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#5FA35A] shrink-0 mt-0.5" />
-                  <span>Perennial &amp; foundation bed cleanup + final clean sweep</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#5FA35A] shrink-0 mt-0.5" />
-                  <span>Curbside or full haul-away [CONFIRM exact inclusions with Brianna]</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-4 border-t border-[#1E3D2F]/10 flex items-center justify-between">
-              <span className="text-xs text-[#3A2E25]/70">Recent: Hemlock Dr, Plainville, Seekonk &amp; Lincoln</span>
-              <button
-                type="button"
-                onClick={() => handleSelectServiceForQuote('Fall Cleanups')}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3D2F] hover:text-[#D98E32] transition-colors whitespace-nowrap shrink-0"
-              >
-                Get a quote for this <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Primary Service 02: Yard Transformations (col-span-6) */}
-          <div className="lg:col-span-6 rounded-[20px] bg-white border border-[#1E3D2F]/15 overflow-hidden flex flex-col justify-between p-7">
-            <div>
-              <div className="flex items-center justify-between text-xs font-medium text-[#5FA35A] mb-3">
-                <span>02. Full Property Makeovers</span>
-                <span>Spring · Summer · Fall</span>
-              </div>
-              <h3 className="font-serif-display text-2xl font-bold text-[#1E3D2F] mb-3">
-                Yard Transformations &amp; Makeovers
-              </h3>
-              <p className="text-sm text-[#3A2E25]/85 leading-relaxed mb-5">
-                Overgrown beds or tired curb appeal? We reshape borders, clear brush, trim shrubs, and restore long suburban
-                yards—like our South Washington Street transformation in North Attleboro.
-              </p>
-              <ul className="space-y-2.5 text-sm text-[#3A2E25] mb-6">
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#5FA35A] shrink-0 mt-0.5" />
-                  <span>Overgrown bed reclamation, weeding &amp; crisp border edging</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#5FA35A] shrink-0 mt-0.5" />
-                  <span>Hedge, bush &amp; ornamental shrub shaping</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#5FA35A] shrink-0 mt-0.5" />
-                  <span>Before &amp; after photo documentation on every single project</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-4 border-t border-[#1E3D2F]/10 flex items-center justify-between">
-              <span className="text-xs text-[#3A2E25]/70">Featured: South Washington St, North Attleboro</span>
-              <button
-                type="button"
-                onClick={() => handleSelectServiceForQuote('Yard Transformations')}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3D2F] hover:text-[#D98E32] transition-colors whitespace-nowrap shrink-0"
-              >
-                Get a quote for this <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Service 03: Year-Round Services to Confirm with Brianna (col-span-12) */}
-          <div className="lg:col-span-12 rounded-[20px] bg-[#E6F2E1] border border-[#1E3D2F]/15 p-7">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-              <div>
-                <p className="text-xs font-mono-code uppercase text-[#1E3D2F] mb-1">
-                  03. Seasonal Landscaping Menu — [CONFIRM FULL SERVICE LIST WITH BRIANNA]
-                </p>
-                <h3 className="font-serif-display text-2xl font-bold text-[#1E3D2F]">
-                  Spring, Summer &amp; Routine Yard Care
-                </h3>
-                <p className="text-sm text-[#3A2E25]/85 mt-1">
-                  Brianna’s Instagram shows year-round activity since September 2025 (including March–June 2026 posts).
-                  Select any service below to pre-fill your quote request:
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[
-                {
-                  name: 'Spring Cleanups [CONFIRM]',
-                  desc: 'Winter branch & leaf clearing, bed prep, and early-season lawn wake-up (seen in Mar 2026 posts).',
-                },
-                {
-                  name: 'Lawn Mowing & Maintenance [CONFIRM]',
-                  desc: 'Recurring weekly or bi-weekly mowing, string trimming, and hard-surface blowing.',
-                },
-                {
-                  name: 'Mulching & Bed Edging [CONFIRM]',
-                  desc: 'Fresh bark mulch installation and deep spade-cut edges along driveways and walkways.',
-                },
-                {
-                  name: 'Hedge & Shrub Trimming [CONFIRM]',
-                  desc: 'Clean shaping for foundation bushes, privacy hedges, and ornamental shrubs.',
-                },
-                {
-                  name: 'Planting & Softscaping [CONFIRM]',
-                  desc: 'Seasonal annuals, perennials, and fresh shrub plantings for instant curb appeal.',
-                },
-                {
-                  name: 'Snow Removal [CONFIRM]',
-                  desc: 'Ask Brianna whether she offers winter driveway/walkway clearing in Attleboro.',
-                },
-              ].map((item) => (
-                <div
-                  key={item.name}
-                  className="rounded-2xl bg-[#FAF7F0] border border-[#1E3D2F]/10 p-5 flex flex-col justify-between"
-                >
-                  <div>
-                    <h4 className="font-semibold text-base text-[#1E3D2F] mb-1.5">{item.name}</h4>
-                    <p className="text-xs text-[#3A2E25]/80 leading-relaxed mb-4">{item.desc}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectServiceForQuote(item.name)}
-                    className="self-start inline-flex items-center gap-1 text-xs font-semibold text-[#1E3D2F] hover:text-[#D98E32] transition-colors whitespace-nowrap shrink-0"
-                  >
-                    Get a quote for this <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. OUR WORK: INTERACTIVE BEFORE/AFTER SHOWCASE & REAL INSTAGRAM MASONRY */}
-      <section id="gd-work" className="py-16 lg:py-24 px-6 lg:px-12 bg-[#E6F2E1]/65 border-y border-[#1E3D2F]/10">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div>
-              <p className="text-xs font-mono-code uppercase tracking-wider text-[#1E3D2F] mb-2">
-                Interactive Before &amp; After Comparisons
-              </p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#1E3D2F]">
-                Real yards. Real <em className="italic font-normal">neighbours</em>.
-              </h2>
-              <p className="text-base text-[#3A2E25]/85 mt-2 max-w-2xl">
-                Drag any slider below to compare the before and after transformation from Brianna’s multi-photo Instagram
-                carousels across Attleboro, North Attleboro, Rehoboth, and Pawtucket.
-              </p>
-            </div>
-            <a
-              href="https://www.instagram.com/greendream.landscapes/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#FAF7F0] bg-[#1E3D2F] rounded-xl hover:bg-[#2A5441] transition-colors whitespace-nowrap shrink-0"
-            >
-              <Instagram className="w-4 h-4" />
-              Follow @greendream.landscapes
+          <div className="hero-in mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: '.24s' }}>
+            <a href="#gd-quote" className="btn-shine inline-flex items-center gap-2 px-7 py-4 rounded-full bg-[#D98E32] hover:bg-[#E59B3E] text-[#1E3D2F] font-semibold text-base transition-colors">
+              Get a Free Quote <ArrowRight className="w-5 h-5" />
+            </a>
+            <a href={PHONE_SMS} className="inline-flex items-center gap-2 px-7 py-4 rounded-full border border-white/35 hover:bg-white/10 font-semibold text-base transition-colors">
+              <MessageSquare className="w-5 h-5" /> Text {PHONE_DISPLAY}
             </a>
           </div>
+          <div className="hero-in mt-12 grid grid-cols-2 sm:grid-cols-4 gap-px rounded-2xl overflow-hidden bg-white/15 max-w-4xl" style={{ animationDelay: '.32s' }}>
+            {[
+              ['Woman-owned', 'Owner-operated'],
+              ['7 towns', 'Across MA & RI'],
+              ['66+ posts', 'Real work on Instagram'],
+              ['“Dream it…', '…we’ll green it!”'],
+            ].map(([a, b]) => (
+              <div key={a} className="bg-[#0f2119]/55 px-5 py-4">
+                <p className="font-serif-display text-xl font-bold">{a}</p>
+                <p className="text-xs text-[#E6F2E1]/75 mt-0.5">{b}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-          {/* 4 Interactive Before/After Drag Sliders */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-            {BEFORE_AFTER_PROJECTS.map((proj) => {
-              const splitPos = sliderValues[proj.id] ?? 50;
+      {/* ============ TOWNS MARQUEE ============ */}
+      <div className="bg-[#1E3D2F] text-[#E6F2E1] py-4 overflow-hidden border-y border-white/10" aria-label="Towns served">
+        <div className="marquee flex w-max gap-10 text-sm font-medium tracking-wide">
+          {[0, 1].map((k) => (
+            <div key={k} className="flex gap-10 shrink-0" aria-hidden={k === 1}>
+              {TOWNS.map((t) => (
+                <span key={t.id} className="inline-flex items-center gap-2 whitespace-nowrap">
+                  <Leaf className="w-3.5 h-3.5 text-[#D98E32]" /> {t.name}, {t.state}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ============ SERVICES ============ */}
+      <section id="gd-services" className="cv py-20 lg:py-28 px-5 lg:px-10">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-12 gap-8 items-end mb-12" data-reveal>
+            <div className="lg:col-span-7">
+              <p className="eyebrow text-[#5FA35A]">What we do</p>
+              <h2 className="font-serif-display text-4xl sm:text-5xl font-bold text-[#1E3D2F] leading-[1.05] tracking-tight">
+                Lawn care, cleanups <em className="italic font-normal">&amp; more.</em>
+              </h2>
+            </div>
+            <p className="lg:col-span-5 text-[17px] leading-relaxed text-[#3A2E25]/80">
+              Everything on Brianna’s list, done with the same care whether it’s a quick cleanup or a full yard makeover.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-12 gap-5">
+            {/* Featured: Fall cleanups with photo */}
+            <article className="lg:col-span-6 lg:row-span-2 relative min-h-[460px] rounded-[26px] overflow-hidden bg-[#1E3D2F] text-[#FAF7F0] group" data-reveal>
+              <img src={IMG('attleboro-driveway.webp')} alt="Driveway and lawn cleared of leaves in Attleboro, MA" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0f2119] via-[#0f2119]/55 to-transparent" />
+              <div className="relative h-full flex flex-col justify-end p-8">
+                <span className="self-start rounded-full bg-[#D98E32] text-[#1E3D2F] px-3 py-1 text-xs font-bold uppercase tracking-[.14em] mb-4">Most booked this season</span>
+                <h3 className="font-serif-display text-3xl sm:text-4xl font-bold mb-3">Fall &amp; Spring Cleanups</h3>
+                <p className="text-[#E6F2E1]/90 max-w-md mb-5">{SERVICES[0].desc}</p>
+                <ul className="grid gap-2 text-sm mb-6">
+                  {['Leaves cleared from lawns, beds & driveways', 'Beds and borders tidied', 'Before & after photos'].map((x) => (
+                    <li key={x} className="flex items-center gap-2"><Check className="w-4 h-4 text-[#B9E3A8]" /> {x}</li>
+                  ))}
+                </ul>
+                <a href="#gd-quote" className="self-start inline-flex items-center gap-2 font-semibold text-[#FAF7F0] border-b border-[#D98E32] pb-1 hover:gap-3 transition-all">
+                  Book a cleanup <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+            </article>
+
+            {SERVICES.slice(1).map((s, i) => {
+              const Icon = s.icon;
               return (
-                <div
-                  key={proj.id}
-                  className="rounded-[20px] bg-[#FAF7F0] border border-[#1E3D2F]/15 overflow-hidden flex flex-col justify-between"
+                <article
+                  key={s.id}
+                  className={`${i === 4 ? 'lg:col-span-6' : 'lg:col-span-3'} card-lift rounded-[22px] bg-white border border-[#1E3D2F]/10 p-7 flex flex-col`}
+                  data-reveal
+                  style={{ transitionDelay: `${i * 60}ms` }}
                 >
-                  {/* Interactive Visual Comparison Container */}
-                  <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-[#1E3D2F] select-none">
-                    {/* AFTER Layer (Full width underneath) */}
-                    <div className="absolute inset-0">
-                      <YardVisualLayer state="after" variant={proj.variant} />
-                    </div>
-
-                    {/* BEFORE Layer (Clipped by slider percentage) */}
-                    <div
-                      className="absolute inset-0 overflow-hidden"
-                      style={{ clipPath: `inset(0 ${100 - splitPos}% 0 0)` }}
-                    >
-                      <YardVisualLayer state="before" variant={proj.variant} />
-                    </div>
-
-                    {/* Vertical Divider Handle */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute top-0 bottom-0 w-0.5 bg-white shadow"
-                      style={{ left: `${splitPos}%` }}
-                    >
-                      <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#1E3D2F] text-[#FAF7F0] border-2 border-white flex items-center justify-center shadow-md">
-                        <SlidersHorizontal className="w-4 h-4" />
-                      </div>
-                    </div>
-
-                    {/* Top Corners Before / After Text Labels */}
-                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#3A2E25]/85 text-[#FAF7F0] text-xs font-mono-code">
-                      BEFORE
-                    </div>
-                    <div className="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#1E3D2F]/90 text-[#FAF7F0] text-xs font-mono-code">
-                      AFTER
-                    </div>
-
-                    {/* Accessible Range Input overlaying the image for touch & mouse drag */}
-                    <label htmlFor={`slider-${proj.id}`} className="sr-only">
-                      Compare before and after for {proj.title}
-                    </label>
-                    <input
-                      id={`slider-${proj.id}`}
-                      type="range"
-                      min={5}
-                      max={95}
-                      value={splitPos}
-                      onChange={(e) =>
-                        setSliderValues((prev) => ({
-                          ...prev,
-                          [proj.id]: Number(e.target.value),
-                        }))
-                      }
-                      aria-label={`Before and after comparison slider for ${proj.title}`}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-10"
-                    />
-                  </div>
-
-                  {/* Card Details */}
-                  <div className="p-6 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#3A2E25]/70 mb-2">
-                        <span className="font-semibold text-[#1E3D2F]">
-                          {proj.town}, {proj.state}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{proj.serviceType}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{proj.date}</span>
-                      </div>
-
-                      <h3 className="font-serif-display text-xl font-bold text-[#1E3D2F] mb-2">{proj.title}</h3>
-                      <p className="text-sm italic text-[#3A2E25] mb-4">“{proj.caption}”</p>
-
-                      <div className="grid grid-cols-2 gap-3 text-xs bg-[#E6F2E1]/60 p-3.5 rounded-xl mb-4">
-                        <div>
-                          <span className="font-semibold text-[#3A2E25] block mb-0.5">Before:</span>
-                          <span className="text-[#3A2E25]/80">{proj.beforeSummary}</span>
-                        </div>
-                        <div>
-                          <span className="font-semibold text-[#1E3D2F] block mb-0.5">After:</span>
-                          <span className="text-[#3A2E25]/80">{proj.afterSummary}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-3 border-t border-[#1E3D2F]/10 text-xs">
-                      <a
-                        href={proj.postUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-[#1E3D2F] hover:underline whitespace-nowrap shrink-0"
-                      >
-                        Instagram Post <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleSelectServiceForQuote(
-                            proj.serviceType.includes('Transformation') ? 'Yard Transformations' : 'Fall Cleanups',
-                            `${proj.town}, ${proj.state}`
-                          )
-                        }
-                        className="font-semibold text-[#D98E32] hover:underline whitespace-nowrap shrink-0"
-                      >
-                        Request similar cleanup →
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                  <span className="w-12 h-12 rounded-2xl bg-[#E6F2E1] grid place-items-center mb-5">
+                    <Icon className="w-6 h-6 text-[#1E3D2F]" />
+                  </span>
+                  <h3 className="font-serif-display text-xl font-bold text-[#1E3D2F] mb-2">{s.name}</h3>
+                  <p className="text-sm text-[#3A2E25]/75 leading-relaxed flex-1">{s.desc}</p>
+                  <a href="#gd-quote" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1E3D2F] hover:text-[#D98E32] transition-colors">
+                    Get a quote <ArrowRight className="w-4 h-4" />
+                  </a>
+                </article>
               );
             })}
           </div>
-
-          {/* Instagram Feed Grid with Town Filter Controls */}
-          <div className="pt-8 border-t border-[#1E3D2F]/15">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div>
-                <h3 className="font-serif-display text-2xl font-bold text-[#1E3D2F]">
-                  Recent Jobs from @greendream.landscapes
-                </h3>
-                <p className="text-sm text-[#3A2E25]/80">
-                  66 posts · Active since Sept 2025 · Filter real jobs by town:
-                </p>
-              </div>
-
-              {/* Interactive Filter Controls */}
-              <div
-                role="group"
-                aria-label="Filter jobs by town"
-                className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#FAF7F0] rounded-xl border border-[#1E3D2F]/15"
-              >
-                {['All', 'Attleboro', 'North Attleboro', 'Plainville', 'Rehoboth', 'Pawtucket', 'Lincoln'].map(
-                  (town) => (
-                    <button
-                      key={town}
-                      type="button"
-                      onClick={() => setTownFilter(town)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                        townFilter === town
-                          ? 'bg-[#1E3D2F] text-[#FAF7F0]'
-                          : 'text-[#3A2E25] hover:bg-[#E6F2E1]'
-                      }`}
-                    >
-                      {town}
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredJobs.map((job) => (
-                <div
-                  key={job.id}
-                  className="rounded-[20px] bg-[#FAF7F0] border border-[#1E3D2F]/15 p-5 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center gap-2 text-xs text-[#5FA35A] font-medium mb-2">
-                      <span>
-                        {job.town}, {job.state}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{job.service}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="text-[#3A2E25]/65">{job.date}</span>
-                    </div>
-                    <p className="text-base font-medium text-[#1E3D2F] leading-snug mb-3">“{job.caption}”</p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-3 border-t border-[#1E3D2F]/10 text-xs">
-                    <a
-                      href={job.postUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[#3A2E25]/80 hover:text-[#1E3D2F] font-medium whitespace-nowrap shrink-0"
-                    >
-                      Open Post <ExternalLink className="w-3 h-3" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectServiceForQuote('Fall Cleanups', `${job.town}, ${job.state}`)}
-                      className="text-[#1E3D2F] font-semibold hover:text-[#D98E32] whitespace-nowrap shrink-0"
-                    >
-                      Book in {job.town.split(' ')[0]} →
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* 5. AREAS WE SERVE (INTERACTIVE MA & RI TOWN MAP) */}
-      <section id="gd-areas" className="py-16 lg:py-24 px-6 lg:px-12 max-w-7xl mx-auto">
-        <div className="max-w-3xl mb-10">
-          <p className="text-xs font-mono-code uppercase tracking-wider text-[#5FA35A] mb-2">
-            Local Service Area · Massachusetts &amp; Rhode Island
-          </p>
-          <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#1E3D2F] mb-3">
-            Proudly working across <em className="italic font-normal">MA &amp; RI</em>.
-          </h2>
-          <p className="text-base text-[#3A2E25]/85">
-            Click any town pin on the map (or select a town button below) to see Brianna’s real completed work in that
-            community.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Interactive SVG Map of Attleboro MA & Northern RI Border */}
-          <div className="lg:col-span-7 rounded-[20px] bg-[#1E3D2F] text-[#FAF7F0] p-6 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs text-[#E6F2E1]/80 mb-4">
-              <span>Interactive Service Map · Bristol County MA &amp; Providence County RI</span>
-              <span>Home Base: Attleboro, MA</span>
-            </div>
-
-            <div className="relative w-full h-80 sm:h-96 rounded-2xl bg-[#163024] border border-[#FAF7F0]/15 overflow-hidden">
-              <svg viewBox="0 0 100 100" className="w-full h-full">
-                {/* Subtle State Border Line between MA and RI */}
-                <path
-                  d="M 5 45 L 48 45 L 52 88"
-                  fill="none"
-                  stroke="#5FA35A"
-                  strokeWidth="0.6"
-                  strokeDasharray="2 2"
-                />
-                <text x="72" y="14" fill="#E6F2E1" opacity="0.35" fontSize="4.5" fontWeight="bold">
-                  MASSACHUSETTS
-                </text>
-                <text x="10" y="90" fill="#E6F2E1" opacity="0.35" fontSize="4.5" fontWeight="bold">
-                  RHODE ISLAND
-                </text>
-
-                {/* Connecting Lines from Attleboro Home Base */}
-                {TOWN_NODES.map((node) => (
-                  <line
-                    key={`line-${node.id}`}
-                    x1={58}
-                    y1={44}
-                    x2={node.x}
-                    y2={node.y}
-                    stroke="#5FA35A"
-                    strokeWidth="0.4"
-                    opacity="0.45"
-                  />
-                ))}
-              </svg>
-
-              {/* Interactive Pin Buttons */}
-              {TOWN_NODES.map((node) => {
-                const isSelected = node.id === activeTown.id;
-                return (
-                  <button
-                    key={node.id}
-                    type="button"
-                    onClick={() => setActiveTownId(node.id)}
-                    style={{ left: `${node.x}%`, top: `${node.y}%` }}
-                    aria-label={`Inspect jobs in ${node.name}, ${node.state}`}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-transform flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-                      isSelected
-                        ? 'bg-[#D98E32] text-[#1E3D2F] scale-110 shadow-lg z-20'
-                        : node.isHomeBase
-                          ? 'bg-[#5FA35A] text-[#1E3D2F] hover:scale-105 z-10'
-                          : 'bg-[#FAF7F0] text-[#1E3D2F] hover:bg-[#E6F2E1] z-10'
-                    }`}
-                  >
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    <span>
-                      {node.name} ({node.state})
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Quick Town Selector Bar for Mobile & Accessibility */}
-            <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-[#FAF7F0]/15">
-              {TOWN_NODES.map((node) => (
-                <button
-                  key={`chip-${node.id}`}
-                  type="button"
-                  onClick={() => setActiveTownId(node.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    activeTown.id === node.id
-                      ? 'bg-[#D98E32] text-[#1E3D2F] font-semibold'
-                      : 'bg-[#163024] text-[#E6F2E1] hover:bg-[#234736]'
-                  }`}
-                >
-                  {node.name}, {node.state}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Active Town Job Spotlight Panel */}
-          <div className="lg:col-span-5 rounded-[20px] bg-white border border-[#1E3D2F]/15 p-7 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-mono-code text-[#5FA35A] uppercase mb-2">
-                <span>
-                  {activeTown.isHomeBase ? 'Home Base Town' : `${activeTown.state} Service Area`}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{activeTown.landmark}</span>
-              </div>
-
-              <h3 className="font-serif-display text-3xl font-bold text-[#1E3D2F] mb-3">
-                {activeTown.name}, {activeTown.state}
-              </h3>
-
-              <div className="rounded-2xl bg-[#E6F2E1]/70 p-5 mb-6">
-                <p className="text-xs font-mono-code text-[#1E3D2F]/75 mb-1">
-                  Verified Instagram Job ({activeTown.date})
-                </p>
-                <p className="text-base font-medium text-[#1E3D2F] mb-3">“{activeTown.caption}”</p>
-                <a
-                  href={activeTown.postUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3D2F] hover:underline whitespace-nowrap shrink-0"
-                >
-                  See this {activeTown.name} project on Instagram <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              <div className="text-sm text-[#3A2E25]/85 space-y-2 mb-6">
-                <p className="font-semibold text-[#1E3D2F]">All 7 Confirmed Service Towns:</p>
-                <p>
-                  <strong>Massachusetts:</strong> Attleboro (incl. Hemlock Drive), North Attleboro (South Washington
-                  Street), Plainville, Seekonk, Rehoboth.
-                </p>
-                <p>
-                  <strong>Rhode Island:</strong> Pawtucket, Lincoln.
-                </p>
-                <p className="text-xs text-[#3A2E25]/70 pt-1">
-                  Don’t see your town? Ask, we may still come to you. <strong>[CONFIRM service radius with Brianna]</strong>
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleSelectServiceForQuote('Fall Cleanups', `${activeTown.name}, ${activeTown.state}`)}
-              className="w-full py-3.5 px-5 rounded-xl bg-[#1E3D2F] text-[#FAF7F0] font-semibold text-sm hover:bg-[#2A5441] transition-colors whitespace-nowrap shrink-0"
-            >
-              Get a Free Quote in {activeTown.name}, {activeTown.state}
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. MEET BRIANNA (ABOUT) & 7. HOW IT WORKS */}
-      <section id="gd-about" className="py-16 lg:py-24 px-6 lg:px-12 bg-[#E6F2E1] border-y border-[#1E3D2F]/10">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16">
-            {/* Owner Portrait Card referencing Nov 12, 2026 Post */}
-            <div className="lg:col-span-5">
-              <div className="rounded-[20px] bg-[#1E3D2F] text-[#FAF7F0] p-7 border border-[#1E3D2F]/20">
-                <div className="flex items-center justify-between text-xs text-[#E6F2E1]/75 mb-4">
-                  <span>Nov 12, 2026 Instagram Feature</span>
-                  <span>@greendream.landscapes</span>
-                </div>
-
-                {/* Illustrated Owner Feature Portrait Slot */}
-                <div className="rounded-2xl bg-gradient-to-br from-[#274F3D] to-[#142B21] p-6 mb-5 border border-[#FAF7F0]/15 text-center">
-                  <div className="w-20 h-20 rounded-full bg-[#D98E32] text-[#1E3D2F] font-serif-display text-3xl font-bold flex items-center justify-center mx-auto mb-4 shadow-md">
-                    B
-                  </div>
-                  <p className="font-serif-display text-xl font-bold text-[#FAF7F0]">“Owner Brianna 🫶🙏”</p>
-                  <p className="text-xs text-[#E6F2E1]/80 mt-1">
-                    Hands-on owner &amp; operator · Active on Instagram since Sept 2025
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <a
-                    href="https://www.instagram.com/greendream.landscapes/p/DfqDSM4OOaX/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[#D98E32] hover:underline font-medium whitespace-nowrap shrink-0"
-                  >
-                    Owner Brianna Post <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <a
-                    href="https://www.instagram.com/greendream.landscapes/reel/DaySNRsOVFQ/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[#E6F2E1] hover:underline font-medium whitespace-nowrap shrink-0"
-                  >
-                    “GreenDream Baby🙏” Reel <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Meet Brianna Story Copy */}
+      {/* ============ BEFORE / AFTER ============ */}
+      <section id="gd-work" className="cv py-20 lg:py-28 px-5 lg:px-10 bg-[#1E3D2F] text-[#FAF7F0] relative overflow-hidden">
+        <div className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full bg-[#5FA35A]/15 blur-3xl pointer-events-none" aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-12 gap-8 items-end mb-12" data-reveal>
             <div className="lg:col-span-7">
-              <p className="text-xs font-mono-code uppercase tracking-wider text-[#1E3D2F] mb-2">
-                Meet the Owner
-              </p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#1E3D2F] mb-5">
-                Owner-operated. On every yard, <em className="italic font-normal">start to finish</em>.
+              <p className="eyebrow text-[#D98E32]">Real yards. Real neighbours.</p>
+              <h2 className="font-serif-display text-4xl sm:text-5xl font-bold leading-[1.05] tracking-tight">
+                Drag to see the <em className="italic font-normal text-[#B9E3A8]">difference.</em>
               </h2>
-
-              <p className="text-lg text-[#3A2E25] leading-relaxed mb-4">
-                “Green Dream is owner-operated by Brianna. Every yard gets the same care as if it were my own, and I’m on
-                every job, start to finish.”
-              </p>
-
-              <div className="rounded-xl bg-[#FAF7F0] border border-[#1E3D2F]/15 p-4 text-xs text-[#3A2E25]/85 mb-6">
-                <strong>[ASK BRIANNA FOR 3–4 PERSONAL LINES]:</strong> Why she started Green Dream Landscapes, how many
-                seasons she has been working in the trade, team size, and whether she wants to highlight licensing &amp;
-                insurance details here.
-              </div>
-
-              {/* Handwritten Signature used once */}
-              <div className="flex items-center gap-4">
-                <span className="font-script text-4xl text-[#1E3D2F]">Brianna 🫶</span>
-                <span className="text-xs text-[#3A2E25]/70">Founder, Green Dream Landscapes · Attleboro, MA</span>
-              </div>
             </div>
+            <p className="lg:col-span-5 text-[17px] text-[#E6F2E1]/80 leading-relaxed">
+              Hemlock Drive, Attleboro. Same yard, before and after a GreenDream fall cleanup. Every photo here is Brianna’s own.
+            </p>
           </div>
 
-          {/* 7. HOW IT WORKS (3 STEPS) */}
-          <div className="pt-12 border-t border-[#1E3D2F]/15">
-            <h3 className="font-serif-display text-2xl font-bold text-[#1E3D2F] mb-8">
-              How It Works — From Leaf Pile to Clean Lawn in 3 Steps
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                {
-                  num: '01.',
-                  title: 'Send a few photos or your address',
-                  body: 'Fill out the quick form below (and attach a quick phone photo of your yard if you have one) for fast, no-pressure pricing.',
-                },
-                {
-                  num: '02.',
-                  title: 'We schedule your cleanup',
-                  body: 'Brianna confirms your date and scope. We often complete multi-yard routes across neighbouring towns like Plainville & Seekonk.',
-                },
-                {
-                  num: '03.',
-                  title: 'Come home to a yard you’re proud of',
-                  body: 'Every leaf and branch cleared, crisp edges restored, and before & after photos included so you can see the difference immediately.',
-                },
-              ].map((step) => (
-                <div key={step.num} className="rounded-[20px] bg-[#FAF7F0] border border-[#1E3D2F]/15 p-6">
-                  <span className="font-mono-code text-sm font-semibold text-[#D98E32] block mb-2">{step.num}</span>
-                  <h4 className="font-serif-display text-xl font-bold text-[#1E3D2F] mb-2">{step.title}</h4>
-                  <p className="text-sm text-[#3A2E25]/85 leading-relaxed">{step.body}</p>
-                </div>
-              ))}
-            </div>
+          <div className="grid md:grid-cols-2 gap-6">
+            <figure data-reveal>
+              <BeforeAfter before="hemlock-before.webp" after="hemlock-after.webp" alt="Hemlock Drive backyard and shed, Attleboro MA" start={55} />
+              <figcaption className="mt-4 flex items-center justify-between text-sm">
+                <span className="font-semibold">Backyard &amp; shed · Attleboro, MA</span>
+                <a href="https://www.instagram.com/greendream.landscapes/p/Df-YXcVloox/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#D98E32] hover:underline">
+                  Nov 20 post <ArrowUpRight className="w-4 h-4" />
+                </a>
+              </figcaption>
+            </figure>
+            <figure data-reveal style={{ transitionDelay: '120ms' }}>
+              <BeforeAfter before="hemlock-before-2.webp" after="hemlock-after-2.webp" alt="Hemlock Drive side lawn, Attleboro MA" start={45} />
+              <figcaption className="mt-4 flex items-center justify-between text-sm">
+                <span className="font-semibold">Side lawn · Attleboro, MA</span>
+                <span className="text-[#E6F2E1]/70">Fall cleanup · Nov 2026</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
-      {/* 8. REVIEWS (HONEST PLACEHOLDER + REAL CAPTION PROOF) */}
-      <section className="py-16 px-6 lg:px-12 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-          <div>
-            <p className="text-xs font-mono-code uppercase tracking-wider text-[#5FA35A] mb-2">
-              Neighbour Feedback &amp; Social Proof
-            </p>
-            <h2 className="font-serif-display text-3xl font-bold text-[#1E3D2F]">
-              What MA &amp; RI homeowners say
+      {/* ============ GALLERY ============ */}
+      <section className="cv py-20 lg:py-28 px-5 lg:px-10">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10" data-reveal>
+            <div>
+              <p className="eyebrow text-[#5FA35A]">From the feed</p>
+              <h2 className="font-serif-display text-4xl sm:text-5xl font-bold text-[#1E3D2F] tracking-tight">Fresh off the job.</h2>
+            </div>
+            <a href={IG_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 self-start md:self-auto rounded-full border border-[#1E3D2F]/20 px-5 py-3 text-sm font-semibold text-[#1E3D2F] hover:bg-[#1E3D2F] hover:text-[#FAF7F0] transition-colors">
+              <Instagram className="w-4 h-4" /> @greendream.landscapes
+            </a>
+          </div>
+          <div className="columns-2 lg:columns-4 gap-4 [&>*]:mb-4">
+            {GALLERY.map((g, i) => (
+              <a
+                key={g.img}
+                href={g.post}
+                target="_blank"
+                rel="noreferrer"
+                className="group relative block break-inside-avoid rounded-[18px] overflow-hidden bg-[#E6F2E1]"
+                data-reveal
+                style={{ transitionDelay: `${(i % 4) * 70}ms` }}
+              >
+                <img src={IMG(g.img)} alt={`${g.label}, ${g.town}`} loading="lazy" decoding="async" className={`w-full ${i % 3 === 0 ? 'aspect-[3/4]' : 'aspect-square'} object-cover transition-transform duration-700 group-hover:scale-105`} />
+                <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/75 to-transparent text-white opacity-90 group-hover:opacity-100 transition-opacity">
+                  <p className="text-[11px] uppercase tracking-[.14em] text-[#B9E3A8] font-semibold">{g.town}</p>
+                  <p className="text-sm font-medium">{g.label}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============ AREAS ============ */}
+      <section id="gd-areas" className="cv py-20 lg:py-28 px-5 lg:px-10 bg-[#E6F2E1]">
+        <div className="max-w-7xl mx-auto">
+          <div className="max-w-3xl mb-12" data-reveal>
+            <p className="eyebrow text-[#5FA35A]">Areas we serve</p>
+            <h2 className="font-serif-display text-4xl sm:text-5xl font-bold text-[#1E3D2F] tracking-tight">
+              Proudly working across <em className="italic font-normal">MA &amp; RI.</em>
             </h2>
           </div>
-          <span className="text-xs font-mono-code text-[#3A2E25]/70">
-            [CONFIRM Google Business Profile link or recommend creating one]
-          </span>
+          <div data-reveal>
+            <AreasServed />
+          </div>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              slot: '[ADD REAL GOOGLE / FACEBOOK REVIEW #1]',
-              context: 'North Attleboro, MA · South Washington Street Transformation',
-              note: 'From Brianna’s June 30, 2026 post: “She was very happy with the outcome. Right on South Washington Street!!” — Replace with direct homeowner quote once confirmed.',
-            },
-            {
-              slot: '[ADD REAL GOOGLE / FACEBOOK REVIEW #2]',
-              context: 'Pawtucket, RI · Fall Cleanup for Local K9 Officer',
-              note: 'From Brianna’s Nov 17, 2026 post: “Another great fall cleanup! Worked for a Pawtucket k9 Officer” — Ask Brianna for a 1-sentence quote from this client.',
-            },
-            {
-              slot: '[ADD REAL GOOGLE / FACEBOOK REVIEW #3]',
-              context: 'Attleboro / Rehoboth, MA · Fall Leaf Cleanup',
-              note: 'Placeholder card ready for Brianna’s first 3 real client quotes with first name and town. Zero invented reviews.',
-            },
-          ].map((rev) => (
-            <div
-              key={rev.slot}
-              className="rounded-[20px] bg-white border border-[#1E3D2F]/15 p-6 flex flex-col justify-between"
-            >
-              <div>
-                <p className="text-xs font-mono-code text-[#D98E32] font-semibold mb-2">{rev.slot}</p>
-                <p className="text-sm text-[#3A2E25]/85 leading-relaxed mb-4">{rev.note}</p>
+      {/* ============ MEET BRIANNA ============ */}
+      <section id="gd-about" className="cv py-20 lg:py-28 px-5 lg:px-10">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-5" data-reveal>
+            <div className="relative">
+              <img src={IMG('owner-brianna-flyer.webp')} alt="GreenDream Landscaping flyer featuring owner Brianna" loading="lazy" decoding="async" className="w-full rounded-[26px] shadow-[0_40px_80px_-35px_rgba(30,61,47,.6)]" />
+              <div className="absolute -bottom-6 -right-4 sm:-right-8 rounded-2xl bg-white shadow-xl px-5 py-4 flex items-center gap-3">
+                <span className="w-10 h-10 rounded-full bg-[#E6F2E1] grid place-items-center"><Heart className="w-5 h-5 text-[#D98E32]" /></span>
+                <span>
+                  <span className="block font-semibold text-[#1E3D2F] text-sm">Woman Owned Business</span>
+                  <span className="block text-xs text-[#3A2E25]/60">Owner-operated in Attleboro</span>
+                </span>
               </div>
-              <div className="pt-3 border-t border-[#1E3D2F]/10 text-xs font-medium text-[#1E3D2F]">
-                {rev.context}
-              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-7" data-reveal style={{ transitionDelay: '120ms' }}>
+            <p className="eyebrow text-[#5FA35A]">Meet the owner</p>
+            <h2 className="font-serif-display text-4xl sm:text-5xl font-bold text-[#1E3D2F] tracking-tight leading-[1.05] mb-6">
+              “Dream it… <em className="italic font-normal">we’ll green it!</em>”
+            </h2>
+            <p className="text-lg leading-relaxed text-[#3A2E25]/85 mb-4">
+              GreenDream is owned and run by <strong className="text-[#1E3D2F]">Brianna</strong>. She runs the business herself and shares the before and afters of her work on Instagram.
+            </p>
+            <p className="text-lg leading-relaxed text-[#3A2E25]/85 mb-8">
+              Every yard gets the same care, whether it’s a Rehoboth lot under a blanket of leaves or a front lawn on Hemlock Drive.
+            </p>
+            <div className="grid sm:grid-cols-3 gap-4 mb-8">
+              {[
+                { icon: Heart, t: 'Woman-owned', d: 'Run by Brianna' },
+                { icon: Camera, t: 'Before & afters', d: 'Shared on Instagram' },
+                { icon: MapPin, t: '7 towns', d: 'Across MA & RI' },
+              ].map(({ icon: Icon, t, d }) => (
+                <div key={t} className="rounded-2xl bg-[#E6F2E1] p-5">
+                  <Icon className="w-5 h-5 text-[#1E3D2F] mb-3" />
+                  <p className="font-semibold text-[#1E3D2F]">{t}</p>
+                  <p className="text-sm text-[#3A2E25]/70">{d}</p>
+                </div>
+              ))}
+            </div>
+            <p className="font-script text-4xl text-[#1E3D2F]">Brianna 🫶</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ CAPTIONS (social proof) ============ */}
+      <section className="cv py-16 bg-[#FAF7F0] border-y border-[#1E3D2F]/10 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-5 lg:px-10 mb-8 flex items-center justify-between" data-reveal>
+          <p className="eyebrow text-[#5FA35A] mb-0">Straight from Brianna’s feed</p>
+          <a href={IG_URL} target="_blank" rel="noreferrer" className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-[#1E3D2F] hover:text-[#D98E32]">Follow along <ArrowUpRight className="w-4 h-4" /></a>
+        </div>
+        <div className="marquee marquee-slow flex w-max gap-5">
+          {[0, 1].map((k) => (
+            <div key={k} className="flex gap-5 shrink-0" aria-hidden={k === 1}>
+              {CAPTIONS.map((c) => (
+                <figure key={c.text} className="w-[340px] shrink-0 rounded-2xl bg-white border border-[#1E3D2F]/10 p-6">
+                  <Instagram className="w-5 h-5 text-[#D98E32] mb-3" />
+                  <blockquote className="font-serif-display text-lg text-[#1E3D2F] leading-snug">“{c.text}”</blockquote>
+                  <figcaption className="mt-3 text-xs text-[#3A2E25]/60">@greendream.landscapes · {c.date}</figcaption>
+                </figure>
+              ))}
             </div>
           ))}
         </div>
       </section>
 
-      {/* 9. GET A FREE QUOTE (CONVERSION SECTION) */}
-      <section id="gd-quote" className="py-16 lg:py-24 px-6 lg:px-12 bg-[#1E3D2F] text-[#FAF7F0]">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-10">
-            <p className="text-xs font-mono-code uppercase tracking-wider text-[#D98E32] mb-2">
-              Booking Fast for Fall — Grab Your Spot
-            </p>
-            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#FAF7F0] mb-3">
-              Let’s make your yard a <em className="italic font-normal text-[#E6F2E1]">Green Dream</em>.
-            </h2>
-            <p className="text-base text-[#E6F2E1]/85">
-              Tell Brianna which town you’re in and what your yard needs. Attach a photo for even faster pricing.
-            </p>
-          </div>
-
-          {quoteSubmitted ? (
-            <div
-              role="status"
-              className="rounded-[20px] bg-[#E6F2E1] text-[#1E3D2F] p-8 text-center border border-[#5FA35A]"
-            >
-              <h3 className="font-serif-display text-2xl font-bold mb-2">
-                Thanks! Brianna will be in touch shortly 🌿
-              </h3>
-              <p className="text-sm text-[#3A2E25] mb-6">
-                Request received for <strong>{quoteName}</strong> in <strong>{quoteTown}</strong> (
-                {quoteServices.join(', ')}) via <strong>{quoteContact}</strong>.
-              </p>
-              <button
-                type="button"
-                onClick={() => setQuoteSubmitted(false)}
-                className="px-5 py-2.5 rounded-xl bg-[#1E3D2F] text-[#FAF7F0] text-sm font-semibold hover:bg-[#2A5441] transition-colors"
-              >
-                Send Another Quote Request
-              </button>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleQuoteSubmit}
-              noValidate
-              className="rounded-[20px] bg-[#FAF7F0] text-[#3A2E25] p-6 sm:p-10 shadow-xl space-y-6"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label htmlFor="gd-name" className="block text-xs font-semibold uppercase tracking-wider text-[#1E3D2F] mb-1.5">
-                    Your Name *
-                  </label>
-                  <input
-                    id="gd-name"
-                    type="text"
-                    value={quoteName}
-                    onChange={(e) => setQuoteName(e.target.value)}
-                    placeholder="e.g. Sarah Jenkins"
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#1E3D2F]/25 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3D2F]"
-                  />
-                  {quoteErrors.name && <p className="text-xs text-red-700 mt-1">{quoteErrors.name}</p>}
-                </div>
-
-                <div>
-                  <label htmlFor="gd-phone" className="block text-xs font-semibold uppercase tracking-wider text-[#1E3D2F] mb-1.5">
-                    Phone Number *
-                  </label>
-                  <input
-                    id="gd-phone"
-                    type="tel"
-                    value={quotePhone}
-                    onChange={(e) => setQuotePhone(e.target.value)}
-                    placeholder="e.g. 508-555-0192"
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#1E3D2F]/25 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3D2F]"
-                  />
-                  {quoteErrors.phone && <p className="text-xs text-red-700 mt-1">{quoteErrors.phone}</p>}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label htmlFor="gd-email" className="block text-xs font-semibold uppercase tracking-wider text-[#1E3D2F] mb-1.5">
-                    Email Address *
-                  </label>
-                  <input
-                    id="gd-email"
-                    type="email"
-                    value={quoteEmail}
-                    onChange={(e) => setQuoteEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#1E3D2F]/25 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3D2F]"
-                  />
-                  {quoteErrors.email && <p className="text-xs text-red-700 mt-1">{quoteErrors.email}</p>}
-                </div>
-
-                <div>
-                  <label htmlFor="gd-town" className="block text-xs font-semibold uppercase tracking-wider text-[#1E3D2F] mb-1.5">
-                    Town (MA &amp; RI) *
-                  </label>
-                  <select
-                    id="gd-town"
-                    value={quoteTown}
-                    onChange={(e) => setQuoteTown(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#1E3D2F]/25 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3D2F]"
-                  >
-                    <option value="Attleboro, MA">Attleboro, MA</option>
-                    <option value="North Attleboro, MA">North Attleboro, MA</option>
-                    <option value="Plainville, MA">Plainville, MA</option>
-                    <option value="Seekonk, MA">Seekonk, MA</option>
-                    <option value="Rehoboth, MA">Rehoboth, MA</option>
-                    <option value="Pawtucket, RI">Pawtucket, RI</option>
-                    <option value="Lincoln, RI">Lincoln, RI</option>
-                    <option value="Other Nearby Town">Other Nearby Town</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Service Checkboxes */}
-              <div>
-                <span className="block text-xs font-semibold uppercase tracking-wider text-[#1E3D2F] mb-2">
-                  Services Needed *
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {[
-                    'Fall Cleanups',
-                    'Yard Transformations',
-                    'Spring Cleanups [CONFIRM]',
-                    'Lawn Mowing & Maintenance [CONFIRM]',
-                    'Mulching & Bed Edging [CONFIRM]',
-                    'Hedge & Shrub Trimming [CONFIRM]',
-                  ].map((svc) => {
-                    const checked = quoteServices.includes(svc);
-                    return (
-                      <label
-                        key={svc}
-                        className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-xs font-medium cursor-pointer transition-colors ${
-                          checked
-                            ? 'bg-[#E6F2E1] border-[#1E3D2F] text-[#1E3D2F]'
-                            : 'bg-white border-[#1E3D2F]/20 text-[#3A2E25]'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleServiceCheckbox(svc)}
-                          className="accent-[#1E3D2F]"
-                        />
-                        <span>{svc}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-                {quoteErrors.services && <p className="text-xs text-red-700 mt-1">{quoteErrors.services}</p>}
-              </div>
-
-              {/* Photo Upload & Preferred Contact */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label htmlFor="gd-photo" className="block text-xs font-semibold uppercase tracking-wider text-[#1E3D2F] mb-1.5">
-                    Upload a Photo of Your Yard (Optional)
-                  </label>
-                  <label
-                    htmlFor="gd-photo"
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-[#1E3D2F]/35 bg-white text-xs text-[#3A2E25] cursor-pointer hover:bg-[#E6F2E1]/40"
-                  >
-                    <Upload className="w-4 h-4 text-[#5FA35A] shrink-0" />
-                    <span className="truncate">{quotePhotoName || 'Choose yard photo (.jpg, .png)'}</span>
-                    <input
-                      id="gd-photo"
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => setQuotePhotoName(e.target.files?.[0]?.name || '')}
-                      className="sr-only"
-                    />
-                  </label>
-                </div>
-
-                <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-[#1E3D2F] mb-1.5">
-                    Preferred Contact Method
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {(['Text', 'Call', 'Email'] as const).map((method) => (
-                      <button
-                        key={method}
-                        type="button"
-                        onClick={() => setQuoteContact(method)}
-                        className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
-                          quoteContact === method
-                            ? 'bg-[#1E3D2F] text-[#FAF7F0] border-[#1E3D2F]'
-                            : 'bg-white text-[#3A2E25] border-[#1E3D2F]/20 hover:bg-[#E6F2E1]'
-                        }`}
-                      >
-                        {method}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="gd-message" className="block text-xs font-semibold uppercase tracking-wider text-[#1E3D2F] mb-1.5">
-                  Address or Yard Notes (Optional)
-                </label>
-                <textarea
-                  id="gd-message"
-                  rows={3}
-                  value={quoteMessage}
-                  onChange={(e) => setQuoteMessage(e.target.value)}
-                  placeholder="Tell Brianna about your lot size, leaf buildup, or timeline..."
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#1E3D2F]/25 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1E3D2F]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-4 px-6 rounded-xl bg-[#D98E32] hover:bg-[#E2983C] text-[#1E3D2F] font-bold text-base transition-colors"
-              >
-                Get My Free Quote
-              </button>
-            </form>
-          )}
+      {/* ============ HOW IT WORKS ============ */}
+      <section className="cv py-20 lg:py-24 px-5 lg:px-10">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#1E3D2F] tracking-tight mb-10" data-reveal>Easy as 1, 2, 3.</h2>
+          <ol className="grid md:grid-cols-3 gap-5">
+            {[
+              ['Send your address or a few photos', 'Text, call or use the form. A photo gets you a faster quote.'],
+              ['We schedule your job', 'Brianna confirms the details and books a time that works for you.'],
+              ['Come home to a yard you love', 'Leaves gone, beds tidy, and before & after photos to show for it.'],
+            ].map(([t, d], i) => (
+              <li key={t} className="relative rounded-[22px] bg-white border border-[#1E3D2F]/10 p-8" data-reveal style={{ transitionDelay: `${i * 90}ms` }}>
+                <span className="font-serif-display text-6xl font-bold text-[#E6F2E1] absolute top-4 right-6 select-none">0{i + 1}</span>
+                <p className="relative font-semibold text-lg text-[#1E3D2F] mb-2 pr-12">{t}</p>
+                <p className="relative text-[#3A2E25]/75">{d}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* 10. FOOTER */}
-      <footer className="bg-[#142B21] text-[#E6F2E1]/85 py-12 px-6 lg:px-12 border-t border-[#FAF7F0]/10">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-[#FAF7F0]/10">
-          <div>
-            <p className="font-serif-display text-xl font-bold text-[#FAF7F0] mb-2">Green Dream Landscapes</p>
-            <p className="text-sm text-[#E6F2E1]/75 mb-3">
-              Owner-operated by Brianna · Based in Attleboro, Massachusetts.
-            </p>
-            <a
-              href="https://www.instagram.com/greendream.landscapes/"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D98E32] hover:underline"
-            >
-              <Instagram className="w-3.5 h-3.5" />
-              @greendream.landscapes (66 posts)
-            </a>
+      {/* ============ QUOTE ============ */}
+      <section id="gd-quote" className="cv py-20 lg:py-28 px-5 lg:px-10 bg-[#1E3D2F] text-[#FAF7F0] relative overflow-hidden">
+        <img src={IMG('hemlock-lawn.webp')} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-[.12]" />
+        <div className="relative max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5 lg:sticky lg:top-28" data-reveal>
+            <p className="eyebrow text-[#D98E32]">Free quote</p>
+            <h2 className="font-serif-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.05] mb-6">
+              Let’s make your yard a <em className="italic font-normal text-[#B9E3A8]">GreenDream.</em>
+            </h2>
+            <p className="text-lg text-[#E6F2E1]/85 mb-8">Tell us a little about your yard. Brianna will get back to you with a free, no-pressure quote.</p>
+            <div className="grid gap-3">
+              <a href={PHONE_TEL} className="flex items-center gap-4 rounded-2xl bg-white/10 hover:bg-white/15 px-5 py-4 transition-colors">
+                <Phone className="w-5 h-5 text-[#D98E32]" />
+                <span><span className="block text-xs text-[#E6F2E1]/70">Call or text Brianna</span><span className="block font-semibold text-lg">{PHONE_DISPLAY}</span></span>
+              </a>
+              <a href={IG_URL} target="_blank" rel="noreferrer" className="flex items-center gap-4 rounded-2xl bg-white/10 hover:bg-white/15 px-5 py-4 transition-colors">
+                <Instagram className="w-5 h-5 text-[#D98E32]" />
+                <span><span className="block text-xs text-[#E6F2E1]/70">DM us on Instagram</span><span className="block font-semibold text-lg">@greendream.landscapes</span></span>
+              </a>
+            </div>
           </div>
-
-          <div>
-            <p className="text-xs font-mono-code uppercase tracking-wider text-[#FAF7F0] mb-2">Towns Served</p>
-            <p className="text-xs leading-relaxed text-[#E6F2E1]/80">
-              <strong>Massachusetts:</strong> Attleboro (Hemlock Drive), North Attleboro (South Washington Street),
-              Plainville, Seekonk, Rehoboth.
-              <br />
-              <strong>Rhode Island:</strong> Pawtucket, Lincoln.
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs font-mono-code uppercase tracking-wider text-[#FAF7F0] mb-2">
-              Contact &amp; Hours [CONFIRM WITH BRIANNA]
-            </p>
-            <p className="text-xs leading-relaxed text-[#E6F2E1]/80">
-              Phone / Text: <strong>[CONFIRM PHONE NUMBER]</strong>
-              <br />
-              Email: <strong>[CONFIRM EMAIL ADDRESS]</strong>
-              <br />
-              Hours &amp; Credentials: <strong>[CONFIRM HOURS &amp; LICENSED/INSURED STATUS]</strong>
-            </p>
+          <div className="lg:col-span-7" data-reveal style={{ transitionDelay: '120ms' }}>
+            <QuoteForm />
           </div>
         </div>
+      </section>
 
-        <div className="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#E6F2E1]/65">
-          <span>© {new Date().getFullYear()} Green Dream Landscapes. All rights reserved.</span>
+      {/* ============ FOOTER ============ */}
+      <footer className="bg-[#0f2119] text-[#E6F2E1]/80 px-5 lg:px-10 pt-16 pb-28 lg:pb-12">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-12 gap-10">
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-2.5 mb-4">
+              <GreenDreamMark />
+              <span className="font-serif-display text-xl font-bold text-[#FAF7F0]">GreenDream Landscaping</span>
+            </div>
+            <p className="max-w-sm">Woman-owned yard care from Attleboro, MA. Dream it… we’ll green it!</p>
+          </div>
+          <div className="md:col-span-4">
+            <p className="text-xs uppercase tracking-[.16em] text-[#D98E32] font-semibold mb-3">Serving</p>
+            <p className="leading-relaxed">{TOWNS.map((t) => `${t.name}, ${t.state}`).join(' · ')}</p>
+          </div>
+          <div className="md:col-span-3">
+            <p className="text-xs uppercase tracking-[.16em] text-[#D98E32] font-semibold mb-3">Contact</p>
+            <a href={PHONE_TEL} className="block font-semibold text-[#FAF7F0] mb-1">{PHONE_DISPLAY}</a>
+            <a href={IG_URL} target="_blank" rel="noreferrer" className="block hover:text-white">@greendream.landscapes</a>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-3 text-xs text-[#E6F2E1]/50">
+          <span>© {new Date().getFullYear()} GreenDream Landscaping</span>
           <span>Website concept by Emmanuel · createwithme.online</span>
         </div>
       </footer>
+
+      {/* ============ MOBILE STICKY BAR ============ */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-2 gap-2 p-3 bg-[#FAF7F0] border-t border-[#1E3D2F]/10 shadow-[0_-10px_30px_-15px_rgba(0,0,0,.25)]">
+        <a href={PHONE_SMS} className="inline-flex items-center justify-center gap-2 rounded-full border border-[#1E3D2F]/20 py-3 font-semibold text-[#1E3D2F]">
+          <MessageSquare className="w-4 h-4" /> Text us
+        </a>
+        <a href="#gd-quote" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1E3D2F] py-3 font-semibold text-[#FAF7F0]">
+          Free Quote
+        </a>
+      </div>
     </div>
   );
 };

@@ -59,6 +59,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
       className={className}
     />

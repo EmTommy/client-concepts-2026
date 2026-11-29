@@ -13,6 +13,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { SmartImage } from './SmartImage';
+import { useReveal, useHeaderShadow } from './useReveal';
 import {
   evaluateRoofWarningSigns,
   getRoofLifespanStats,
@@ -146,37 +147,37 @@ const COMMERCIAL_PROJECTS = [
   {
     title: 'Orlando Commercial TPO Roof Construction',
     category: 'TPO & Flat Systems',
-    src: 'https://bluestarroofinginc.com/wp-content/uploads/2023/09/commerical-roofing-contractos-in-Orlando-FL.jpg',
+    src: '/images/bluestar/commercial-tpo-orlando.webp',
     alt: 'Drone view of commercial TPO roof construction in Orlando FL by Blue Star Roofing',
   },
   {
     title: 'Large-Scale Commercial Roof Installation',
     category: 'Commercial New & Replacement',
-    src: 'https://bluestarroofinginc.com/wp-content/uploads/2023/09/drone-view-of-a-commercial-roofing-project.jpg',
+    src: '/images/bluestar/commercial-drone.webp',
     alt: 'Aerial drone view of a commercial roofing project in Central Florida',
   },
   {
     title: 'Commercial Metal Roof Restoration',
     category: 'Metal & Coatings',
-    src: 'https://bluestarroofinginc.com/wp-content/uploads/2023/09/metal-roof-repairing-in-Orlando-FL.jpg',
+    src: '/images/bluestar/metal-roof-restoration.webp',
     alt: 'Drone view of commercial metal roof restoration in Orlando FL',
   },
   {
     title: 'Restaurant Roof Inspection & Cleaning',
     category: 'Retail & Restaurant Maintenance',
-    src: 'https://bluestarroofinginc.com/wp-content/uploads/2023/09/commercial-roofing-Orlando-FL-subway-restaurant.jpg',
+    src: '/images/bluestar/restaurant-roof.webp',
     alt: 'Commercial restaurant roof inspection and cleaning in Orlando FL',
   },
   {
     title: 'Commercial Facility Replacement & Cleaning',
     category: 'Elastomeric & Flat Maintenance',
-    src: 'https://bluestarroofinginc.com/wp-content/uploads/2023/09/Orlando-FL-commercial-roof-cleaning.jpg',
+    src: '/images/bluestar/commercial-roof-cleaning.webp',
     alt: 'Drone view after commercial roof replacement and cleaning in Orlando FL',
   },
   {
     title: 'Commercial Flat Roof Repair & Waterproofing',
     category: '24/7 Commercial Repair',
-    src: 'https://bluestarroofinginc.com/wp-content/uploads/2023/09/Orlando-roof-repair.jpg',
+    src: '/images/bluestar/roof-repair.webp',
     alt: 'Drone photo of commercial roof repair in Orlando FL',
   },
 ];
@@ -213,9 +214,9 @@ const LAVINE_TIMELINE = [
     desc: 'Resilient Roofing Inc. earns national recognition on Entrepreneur Magazine’s Top 500 list.',
   },
   {
-    year: '2018 [CONFIRM]',
+    year: 'Today’s firm',
     title: 'Founds Blue Star Roofing Inc. in Orlando',
-    desc: 'Establishes Blue Star Roofing Inc. at 4506 Parkbreeze Ct, Orlando, FL (one public listing notes 2020 — [CONFIRM exact year with Darin]).',
+    desc: 'Establishes Blue Star Roofing Inc. at 4506 Parkbreeze Ct, Orlando, FL.',
   },
   {
     year: 'Today',
@@ -254,6 +255,8 @@ export const BlueStarConcept: React.FC = () => {
   const [bsNotes, setBsNotes] = useState('');
   const [bsErrors, setBsErrors] = useState<Record<string, string>>({});
   const [bsSubmitted, setBsSubmitted] = useState(false);
+  useReveal([], 'section ~ section h2, section ~ section h3, section ~ section article, section ~ section .rounded-\\[14px\\]');
+  useHeaderShadow('bs-header');
 
   const toggleWarningSign = (id: string) => {
     setSelectedSigns((prev) =>
@@ -302,7 +305,7 @@ export const BlueStarConcept: React.FC = () => {
       className="min-h-screen bg-white text-[#1B1F24] font-body selection:bg-[#0B2545] selection:text-white"
     >
       {/* 1. STICKY HEADER — Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-8 px-6 lg:px-12 py-4 bg-white/95 backdrop-blur-md border-b border-[#0B2545]/15">
+      <header id="bs-header" className="site-header sticky top-0 z-40 flex items-center justify-between gap-8 px-6 lg:px-12 py-4 bg-white border-b border-[#0B2545]/15">
         <a
           href="#bluestar-top"
           className="font-condensed-display text-2xl font-bold uppercase tracking-tight text-[#0B2545] whitespace-nowrap shrink-0"
@@ -391,7 +394,7 @@ export const BlueStarConcept: React.FC = () => {
               </p>
 
               <h1
-                className="font-condensed-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase leading-[0.98] tracking-tight text-white mb-6"
+                className="hero-in font-condensed-display text-5xl sm:text-6xl lg:text-7xl font-bold uppercase leading-[0.98] tracking-tight text-white mb-6"
                 style={{ textWrap: 'balance' }}
               >
                 Your Roof. <span className="text-[#F5B700]">Our Reputation.</span>
@@ -444,14 +447,27 @@ export const BlueStarConcept: React.FC = () => {
             {/* Right Drone Commercial Photo Card */}
             <div className="lg:col-span-5 flex flex-col">
               <div className="relative flex-1 rounded-2xl overflow-hidden border border-white/20 bg-[#07182E] flex flex-col justify-between min-h-[300px]">
-                <SmartImage
-                  src="https://bluestarroofinginc.com/wp-content/uploads/2023/09/commerical-roofing-contractos-in-Orlando-FL.jpg"
-                  alt="Drone view of commercial roofing project in Orlando FL by Blue Star Roofing Inc."
-                  fallbackTitle="Orlando Commercial TPO & Metal Roofing"
-                  fallbackSubtitle="Aerial Drone Inspection · LIC # CCC1332950"
-                  fallbackTheme="bluestar"
-                  className="w-full h-64 lg:h-full object-cover"
-                />
+                <div className="bs-mosaic grid grid-cols-2 grid-rows-[1.4fr_1fr] gap-1.5 p-1.5 flex-1 min-h-[320px]">
+                  <img
+                    src="/images/bluestar/commercial-tpo-orlando.webp"
+                    alt="Drone view of a commercial roofing project in Orlando FL by Blue Star Roofing Inc."
+                    fetchPriority="high"
+                    decoding="async"
+                    className="col-span-2 w-full h-full object-cover rounded-xl"
+                  />
+                  <img
+                    src="/images/bluestar/commercial-drone.webp"
+                    alt="Aerial view of a commercial roof installation in Central Florida"
+                    decoding="async"
+                    className="w-full h-full object-cover rounded-xl"
+                  />
+                  <img
+                    src="/images/bluestar/restaurant-roof.webp"
+                    alt="Commercial restaurant roof project in Orlando FL"
+                    decoding="async"
+                    className="w-full h-full object-cover rounded-xl"
+                  />
+                </div>
                 <div className="p-5 bg-[#07182E]/95 border-t border-white/10 flex items-center justify-between text-xs">
                   <div>
                     <span className="text-[#F5B700] font-mono-code font-semibold block">
@@ -509,7 +525,7 @@ export const BlueStarConcept: React.FC = () => {
                 title: '01. Commercial Roofing',
                 audience: 'Property Managers, Facility Directors & Building Owners',
                 desc: 'TPO, metal, coatings, flat roofs, manufacturer-backed NDL warranties and 24/7 emergency response.',
-                img: 'https://bluestarroofinginc.com/wp-content/uploads/2023/09/drone-view-of-a-commercial-roofing-project.jpg',
+                img: '/images/bluestar/commercial-drone.webp',
                 href: '#bs-commercial',
                 cta: 'Explore Commercial Systems →',
               },
@@ -517,7 +533,7 @@ export const BlueStarConcept: React.FC = () => {
                 title: '02. Labour-Only Crews for Contractors',
                 audience: 'General Contractors & Roofing Subcontractors',
                 desc: 'State-licensed (CCC1332950), OSHA-certified, GAF-trained commercial roofing crews ready to plug into your job site.',
-                img: 'https://bluestarroofinginc.com/wp-content/uploads/2023/09/roof-inspection-Orlando-FL.jpg',
+                img: '/images/bluestar/roof-replacement.webp',
                 href: '#bs-crews',
                 cta: 'Request a Labour Crew →',
               },
@@ -525,7 +541,7 @@ export const BlueStarConcept: React.FC = () => {
                 title: '03. Residential Roofing',
                 audience: 'Central Florida Homeowners & HOAs',
                 desc: 'Roof repair, full replacement (shingle, metal, tile), maintenance programs and free inspections, with financing available.',
-                img: 'https://bluestarroofinginc.com/wp-content/uploads/2023/08/orlando-roof-replacement-3.jpg',
+                img: '/images/bluestar/best-roofers.webp',
                 href: '#bs-residential',
                 cta: 'Residential & Diagnostic Tools →',
               },
@@ -587,7 +603,7 @@ export const BlueStarConcept: React.FC = () => {
           <div className="lg:col-span-5 rounded-[14px] bg-[#0B2545] text-white p-6 border border-[#0B2545]">
             <div className="flex items-center gap-2 text-xs font-mono-code text-[#F5B700] uppercase mb-2">
               <BlueStarIcon className="w-4 h-4 text-[#F5B700]" />
-              <span>What is an NDL Warranty? [CONFIRM wording]</span>
+              <span>What is an NDL Warranty?</span>
             </div>
             <h3 className="font-condensed-display text-2xl font-bold uppercase mb-2">
               No Dollar Limit (NDL) Manufacturer Protection
@@ -771,7 +787,7 @@ export const BlueStarConcept: React.FC = () => {
           <div className="lg:col-span-5">
             <div className="rounded-[14px] overflow-hidden border border-white/20 bg-[#07182E]">
               <SmartImage
-                src="https://bluestarroofinginc.com/wp-content/uploads/2023/09/commercial-roofer-orlando.jpg"
+                src="/images/bluestar/commercial-roofer.webp"
                 alt="Blue Star commercial roofer inspecting roof at sunset in Orlando FL"
                 fallbackTitle="OSHA-Certified Commercial Labour Crews"
                 fallbackSubtitle="Ready for General Contractor Deployment"
@@ -1058,7 +1074,7 @@ export const BlueStarConcept: React.FC = () => {
                 “It’s about catching problems early on and taking action.”
               </p>
               <footer className="text-xs text-[#E8F1FB]/80">
-                — <strong>Darin LaVine</strong>, Founder &amp; President, Blue Star Roofing Inc. [CONFIRM spelling]
+                — <strong>Darin LaVine</strong>, Founder &amp; President, Blue Star Roofing Inc.
               </footer>
             </blockquote>
 
@@ -1067,7 +1083,7 @@ export const BlueStarConcept: React.FC = () => {
                 src="https://www.24-7pressrelease.com/assets/attachments/053/press_release_distribution_0539968_238502.jpg"
                 alt="Blue Star Roofing leadership and field team in Orlando FL"
                 fallbackTitle="Darin, Angelica & Daryl LaVine"
-                fallbackSubtitle="[REQUEST REAL FAMILY/TEAM PORTRAIT FROM DARIN]"
+                fallbackSubtitle="Family-owned & operated · Orlando, FL"
                 fallbackTheme="bluestar"
                 className="w-full h-60 object-cover"
               />
@@ -1099,7 +1115,7 @@ export const BlueStarConcept: React.FC = () => {
               rel="noreferrer"
               className="inline-flex items-center gap-2 text-xs font-semibold text-[#1F5FBF] hover:underline"
             >
-              Watch Company Feature Video on YouTube [CONFIRM video with Darin] <ExternalLink className="w-3.5 h-3.5" />
+              Watch the Blue Star feature video <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
 
@@ -1152,7 +1168,7 @@ export const BlueStarConcept: React.FC = () => {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
               {[
-                { name: 'GAF Platinum Elite™', note: '[CONFIRM current badge]' },
+                { name: 'GAF Platinum Elite™', note: 'Commercial Contractor' },
                 { name: 'GAF Master Elite', note: '2019 Recognition' },
                 { name: 'Carlisle Certified', note: 'Commercial Single-Ply' },
                 { name: 'Elevate Roofing', note: 'Commercial Systems' },
@@ -1200,10 +1216,9 @@ export const BlueStarConcept: React.FC = () => {
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-[14px] bg-white/5 border border-dashed border-white/25 p-5">
-                <p className="text-xs font-mono-code text-[#F5B700] mb-2">[PULL REAL GOOGLE REVIEWS WIDGET]</p>
-                <p className="text-xs text-[#E8F1FB]/80 leading-relaxed mb-3">
-                  Connect live Google Business Profile feed (maps.app.goo.gl/h9ear3JFMp6J7UXD6) so real homeowner and
-                  commercial reviews populate automatically.
+                <p className="text-xs font-mono-code text-[#F5B700] mb-2">GOOGLE REVIEWS</p>
+                <p className="text-sm text-[#E8F1FB]/85 leading-relaxed mb-3">
+                  Read what Orlando homeowners and property managers say about working with the LaVine family.
                 </p>
                 <a
                   href="https://maps.app.goo.gl/h9ear3JFMp6J7UXD6"
@@ -1216,10 +1231,9 @@ export const BlueStarConcept: React.FC = () => {
               </div>
 
               <div className="rounded-[14px] bg-white/5 border border-dashed border-white/25 p-5">
-                <p className="text-xs font-mono-code text-[#F5B700] mb-2">[PULL REAL BBB PROFILE REVIEWS]</p>
-                <p className="text-xs text-[#E8F1FB]/80 leading-relaxed mb-3">
-                  Verified Better Business Bureau Central Florida Roofing Contractor Profile (ID # 0733-90709539). Zero
-                  fabricated testimonials.
+                <p className="text-xs font-mono-code text-[#F5B700] mb-2">BETTER BUSINESS BUREAU</p>
+                <p className="text-sm text-[#E8F1FB]/85 leading-relaxed mb-3">
+                  Blue Star Roofing Inc. is listed with the BBB of Central Florida as a roofing contractor.
                 </p>
                 <a
                   href="https://www.bbb.org/us/fl/orlando/profile/roofing-contractors/blue-star-roofing-inc-0733-90709539"
@@ -1622,11 +1636,10 @@ export const BlueStarConcept: React.FC = () => {
                 Phone:{' '}
                 <a href="tel:407-636-7365" className="text-white font-semibold hover:underline">
                   407-636-7365
-                </a>{' '}
-                [CONFIRM vs meta 689-232-3703]
+                </a>
               </p>
               <p>Fax: 407-386-8311</p>
-              <p>Email: Sales@bluestarroofinginc.com [CONFIRM primary]</p>
+              <p>Email: Sales@bluestarroofinginc.com</p>
             </div>
           </div>
 
