@@ -38,7 +38,13 @@ const CONCEPTS: ConceptMeta[] = [
   },
 ];
 
+// Per-client deploys set VITE_CONCEPT (greendream | chapeau | bluestar):
+// the site is locked to that concept and the studio switcher is hidden.
+const LOCKED = ((import.meta as any).env?.VITE_CONCEPT || '').toLowerCase() as ConceptId | '';
+const IS_LOCKED = LOCKED === 'greendream' || LOCKED === 'chapeau' || LOCKED === 'bluestar';
+
 function getInitialConcept(): ConceptId {
+  if (IS_LOCKED) return LOCKED as ConceptId;
   if (typeof window === 'undefined') return 'greendream';
   const params = new URLSearchParams(window.location.search);
   const raw = (params.get('concept') || params.get('site') || '').toLowerCase();
@@ -55,9 +61,11 @@ export default function App() {
     const current = CONCEPTS.find((c) => c.id === activeConcept) || CONCEPTS[0];
     document.title = current.seoTitle;
 
-    const url = new URL(window.location.href);
-    url.searchParams.set('concept', activeConcept);
-    window.history.replaceState({}, '', url.toString());
+    if (!IS_LOCKED) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('concept', activeConcept);
+      window.history.replaceState({}, '', url.toString());
+    }
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [activeConcept]);
 
@@ -70,10 +78,11 @@ export default function App() {
         {activeConcept === 'bluestar' && <BlueStarConcept />}
       </main>
 
-      {/* Compact Floating Studio Switcher Dock (Bottom-Right, < 50px tall) */}
+      {/* Compact Floating Studio Switcher Dock (hidden on locked client deploys) */}
+      {!IS_LOCKED && (
       <aside
         aria-label="Client Website Concept Switcher"
-        className="fixed bottom-3 right-3 z-50 flex items-center"
+        className="fixed bottom-20 lg:bottom-3 right-3 z-50 flex items-center"
       >
         {switcherMinimized ? (
           <button
@@ -125,6 +134,7 @@ export default function App() {
           </div>
         )}
       </aside>
+      )}
     </div>
   );
 }
