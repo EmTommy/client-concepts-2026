@@ -136,3 +136,6 @@ img { max-width: 100%; }
   .hero-zoom, .marquee, .leaf, .btn-shine::after { animation: none !important; }
   .leaf { display: none; }
 }
+
+/* Guard against 1px horizontal overflow from marquees/leaves */
+html, body { overflow-x: clip; }
