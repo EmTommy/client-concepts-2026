@@ -379,7 +379,7 @@ export const ChapeauConcept: React.FC = () => {
 
         <nav
           aria-label="Chapeau Collective Primary Navigation"
-          className="hidden md:flex items-center gap-8 text-sm font-medium text-[#F4F1EA]/80"
+          className="hidden lg:flex items-center gap-8 text-sm font-medium text-[#F4F1EA]/80"
         >
           <a
             href="#chapeau-process"

@@ -315,7 +315,7 @@ export const BlueStarConcept: React.FC = () => {
 
         <nav
           aria-label="Blue Star Roofing Primary Navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#1B1F24]"
+          className="hidden xl:flex items-center gap-7 text-sm font-medium text-[#1B1F24]"
         >
           <a
             href="#bs-commercial"
@@ -447,13 +447,13 @@ export const BlueStarConcept: React.FC = () => {
             {/* Right Drone Commercial Photo Card */}
             <div className="lg:col-span-5 flex flex-col">
               <div className="relative flex-1 rounded-2xl overflow-hidden border border-white/20 bg-[#07182E] flex flex-col justify-between min-h-[300px]">
-                <div className="bs-mosaic grid grid-cols-2 grid-rows-[1.4fr_1fr] gap-1.5 p-1.5 flex-1 min-h-[320px]">
+                <div className="bs-mosaic grid grid-cols-3 lg:grid-cols-2 lg:grid-rows-[1.4fr_1fr] gap-1.5 p-1.5 h-52 sm:h-72 lg:h-auto lg:flex-1 lg:min-h-[320px]">
                   <img
                     src="/images/bluestar/commercial-tpo-orlando.webp"
                     alt="Drone view of a commercial roofing project in Orlando FL by Blue Star Roofing Inc."
                     fetchPriority="high"
                     decoding="async"
-                    className="col-span-2 w-full h-full object-cover rounded-xl"
+                    className="lg:col-span-2 w-full h-full object-cover rounded-xl"
                   />
                   <img
                     src="/images/bluestar/commercial-drone.webp"
